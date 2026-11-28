@@ -5,7 +5,7 @@ import java.sql.*;
 public class Conexao {
     static Connection conexao = null;
     String user = "root";
-    String password = "password";
+    String password = "1234";
     String database = "Projeto_Final";
     String url = "jdbc:mysql://localhost:3306/"+database;
     
