@@ -37,49 +37,57 @@ public class CandidatoDAO {
     }
     
         
-   public ArrayList<Candidato> consultarTodos(){
-        ArrayList<Candidato> candidato = new ArrayList<Candidato>();
-        
-        try{
-            String sql = "select * from Candidato"; 
-            PreparedStatement ps = conexao.prepareStatement(sql);
-            
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-        // 1. Monta o objeto Partido
-        Partido partido = new Partido(
-            rs.getInt("idPartido"),
-            rs.getString("numeroPartido"),
-            rs.getString("sigla"),
-            rs.getString("nomePartido")
-        );
+   public ArrayList<Candidato> consultarTodos() {
+    ArrayList<Candidato> candidato = new ArrayList<Candidato>();
 
-        // 2. Monta o objeto Cargo
-        Cargo cargo = new Cargo(
-            rs.getInt("idCargo"),
-            rs.getString("nomeCargo"),
-            rs.getInt("quantidadeDigitos"),
-            rs.getString("descricao")
-        );
+    try {
+        String sql = "SELECT c.id, c.nome, c.cpf, c.numero, c.foto, " +
+                     "c.idPartido, p.numeroPartido, p.sigla, p.nomePartido, " +
+                     "c.idCargo, ca.nome AS nomeCargo, ca.quantidadeDigitos, ca.descricao " +
+                     "FROM Candidato c " +
+                     "INNER JOIN Partido p ON c.idPartido = p.id " +
+                     "INNER JOIN Cargo ca ON c.idCargo = ca.id";
 
-        // 3. Passa os objetos prontos para o Candidato
-        Candidato c = new Candidato(
-            rs.getInt("id"),
-            rs.getString("nome"),
-            rs.getString("cpf"),
-            rs.getInt("numero"),
-            partido, cargo, 
-            rs.getBytes("foto"));
+        PreparedStatement ps = conexao.prepareStatement(sql);
+        ResultSet rs = ps.executeQuery();
 
-    candidato.add(c);
-}
-            
-        }catch(Exception e){
-            JOptionPane.showMessageDialog(null, "Erro na consulta");
+        while (rs.next()) {
+            // 1. Monta o objeto Partido 
+            Partido partido = new Partido(
+                rs.getInt("idPartido"),
+                rs.getString("numeroPartido"), 
+                rs.getString("sigla"),
+                rs.getString("nomePartido")
+            );
+
+            // 2. Monta o objeto Cargo
+            Cargo cargo = new Cargo(
+                rs.getInt("idCargo"),
+                rs.getString("nomeCargo"),
+                rs.getInt("quantidadeDigitos"),
+                rs.getString("descricao")
+            );
+
+            // 3. Passa os objetos prontos para o Candidato
+            Candidato c = new Candidato(
+                rs.getInt("id"),
+                rs.getString("nome"),
+                rs.getString("cpf"),
+                rs.getInt("numero"),
+                partido,
+                cargo,
+                rs.getBytes("foto")
+            );
+
+            candidato.add(c);
         }
-        
-        return candidato;
+    } catch (Exception e) {
+        System.out.println("Erro detalhado na consulta de candidato: " + e);
+        JOptionPane.showMessageDialog(null, "Erro na consulta: " + e.getMessage());
     }
+
+    return candidato;
+}
    
    
    public void atualizar(Candidato c){

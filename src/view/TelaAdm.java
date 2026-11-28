@@ -14,7 +14,7 @@ import javax.swing.table.*;
 public class TelaAdm extends javax.swing.JFrame {
     
     //Alocação do endereo da imagem ç
- String caminhoFoto = "";
+String caminhoFoto = "";
 java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
 
@@ -31,9 +31,13 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         
         DefaultTableModel modeloPartido = (DefaultTableModel) TabelaPartido.getModel();
         TabelaPartido.setRowSorter(new TableRowSorter(modeloPartido));
+        
+        DefaultTableModel modeloCandidato = (DefaultTableModel) TabelaCandidato.getModel();
+        TabelaCandidato.setRowSorter(new TableRowSorter(modeloCandidato));
     
         readTabelaCargo();
         readTabelaPartido();
+        readTabelaCandidato();
     }
     
     
@@ -68,6 +72,23 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 p.getNumeroPartido(),
                 p.getSigla(),
                 p.getNomePartido()
+            });
+        }
+    }
+    
+    public void readTabelaCandidato() {
+        DefaultTableModel modelo = (DefaultTableModel) TabelaCandidato.getModel();
+        modelo.setNumRows(0);
+
+        CandidatoDAO cdao = new CandidatoDAO();
+
+        for (Candidato c : cdao.consultarTodos()) { // ajuste o nome do método se no seu PartidoDAO for diferente
+            modelo.addRow(new Object[]{
+                c.getId(),
+                c.getNumero(),
+                c.getNome(),
+                c.getCargo().getNome(),
+                c.getPartido().getNomePartido()
             });
         }
     }
@@ -129,7 +150,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         ExcluirCandidato = new javax.swing.JButton();
         Candidatos_Cadastrados = new javax.swing.JScrollPane();
         TabelaCandidato = new javax.swing.JTable();
-        jFormattedTextField1 = new javax.swing.JFormattedTextField();
+        txtCpfCandidato = new javax.swing.JFormattedTextField();
         PartidoCandidato1 = new javax.swing.JLabel();
         Eleitor = new javax.swing.JPanel();
         NomeEleitor = new javax.swing.JLabel();
@@ -335,6 +356,11 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         CadastrarPartido.setText("Cadastrar");
         CadastrarPartido.addActionListener(this::CadastrarPartidoActionPerformed);
 
+        PartidosCadastrados.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                PartidosCadastradosMouseClicked(evt);
+            }
+        });
         PartidosCadastrados.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
                 PartidosCadastradosKeyReleased(evt);
@@ -474,6 +500,11 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 Candidatos_CadastradosMouseClicked(evt);
             }
         });
+        Candidatos_Cadastrados.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                Candidatos_CadastradosKeyReleased(evt);
+            }
+        });
 
         TabelaCandidato.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -491,10 +522,19 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 return canEdit [columnIndex];
             }
         });
+        TabelaCandidato.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                TabelaCandidatoMouseClicked(evt);
+            }
+        });
         Candidatos_Cadastrados.setViewportView(TabelaCandidato);
 
-        jFormattedTextField1.setText("jFormattedTextField1");
-        jFormattedTextField1.addActionListener(this::jFormattedTextField1ActionPerformed);
+        try {
+            txtCpfCandidato.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("###.###.###-##")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+        txtCpfCandidato.addActionListener(this::txtCpfCandidatoActionPerformed);
 
         PartidoCandidato1.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
         PartidoCandidato1.setText("Partido");
@@ -515,16 +555,17 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                                     .addComponent(CargoCandidato)))
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, CandidatoLayout.createSequentialGroup()
                                 .addContainerGap()
-                                .addComponent(PartidoCandidato)))
+                                .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(PartidoCandidato, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(PartidoCandidato1, javax.swing.GroupLayout.Alignment.TRAILING))))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtNomeCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, 328, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addComponent(jFormattedTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(boxCargoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(txtNumCandidato, javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(boxPartidoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, 145, Short.MAX_VALUE))))
+                            .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(txtCpfCandidato, javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(boxCargoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txtNumCandidato, javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(boxPartidoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, 145, Short.MAX_VALUE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 51, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, CandidatoLayout.createSequentialGroup()
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -543,11 +584,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, CandidatoLayout.createSequentialGroup()
                 .addComponent(Candidatos_Cadastrados)
                 .addContainerGap())
-            .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(CandidatoLayout.createSequentialGroup()
-                    .addGap(194, 194, 194)
-                    .addComponent(PartidoCandidato1)
-                    .addContainerGap(623, Short.MAX_VALUE)))
         );
         CandidatoLayout.setVerticalGroup(
             CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -566,15 +602,17 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                         .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(CargoCandidato)
                             .addComponent(boxCargoCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(28, 28, 28)
-                        .addComponent(boxPartidoCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(26, 26, 26)
+                        .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(boxPartidoCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(PartidoCandidato1)))
                     .addGroup(CandidatoLayout.createSequentialGroup()
                         .addComponent(Foto, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(SelecionarFoto)))
                 .addGap(16, 16, 16)
                 .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jFormattedTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtCpfCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(PartidoCandidato))
                 .addGap(5, 5, 5)
                 .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -583,11 +621,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                     .addComponent(ExcluirCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(Candidatos_Cadastrados, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(CandidatoLayout.createSequentialGroup()
-                    .addGap(190, 190, 190)
-                    .addComponent(PartidoCandidato1)
-                    .addContainerGap(333, Short.MAX_VALUE)))
         );
 
         Opcoes.addTab("Candidato", Candidato);
@@ -936,72 +969,34 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     }//GEN-LAST:event_ExcluirEleitorActionPerformed
 
     private void Candidatos_CadastradosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Candidatos_CadastradosMouseClicked
-
-        // Verifica se foi clique com o botão esquerdo
-        if (evt.getButton() == java.awt.event.MouseEvent.BUTTON1) {
-            // Obtém a linha selecionada
-            int linhaSelecionada = TabelaCandidato.getSelectedRow();
-
-            if (linhaSelecionada != -1) {
-                // Pega os dados da tabela conforme as colunas
-                String numero = TabelaCandidato.getValueAt(linhaSelecionada, 1).toString();
-                String nome = TabelaCandidato.getValueAt(linhaSelecionada, 2).toString();
-                String cargo = TabelaCandidato.getValueAt(linhaSelecionada, 3).toString();
-                String partido = TabelaCandidato.getValueAt(linhaSelecionada, 4).toString();
-
-                // Preenche os campos e os combos
-                txtNumCandidato.setText(numero);
-                txtNomeCandidato.setText(nome);
-                boxCargoCandidato.setSelectedItem(cargo);
-                boxPartidoCandidato.setSelectedItem(partido);
-
-                // Carrega a foto salva daquele candidato
-                caminhoFoto = listaFotos.get(linhaSelecionada);
-                if (!caminhoFoto.isEmpty()) {
-                    javax.swing.ImageIcon iconeOriginal = new javax.swing.ImageIcon(caminhoFoto);
-                    java.awt.Image imagemAjustada = iconeOriginal.getImage().getScaledInstance(
-                        Foto.getWidth(), Foto.getHeight(), java.awt.Image.SCALE_SMOOTH);
-                    Foto.setText("");
-                    Foto.setIcon(new javax.swing.ImageIcon(imagemAjustada));
-                } else {
-                    Foto.setIcon(null);
-                    Foto.setText("FOTO");
-                }
-            }
-        }
+        
     }//GEN-LAST:event_Candidatos_CadastradosMouseClicked
 
     private void ExcluirCandidatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExcluirCandidatoActionPerformed
 
         // Obtém a linha selecionada
-        int linhaSelecionada = TabelaCandidato.getSelectedRow();
+        if(TabelaCandidato.getSelectedRow() != -1){
 
-        if (linhaSelecionada == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione um candidato na tabela para excluir.");
-            return;
-        }
+            // parte de EXCLUIR do banco de dados:
+            Candidato c = new Candidato();
+            CandidatoDAO cdao = new CandidatoDAO();
 
-        // Confirmação de exclusão
-        int confirmacao = javax.swing.JOptionPane.showConfirmDialog(this,
-            "Tem certeza que deseja excluir este candidato?",
-            "Confirmar Exclusão",
-            javax.swing.JOptionPane.YES_NO_OPTION);
+            c.setId((int)TabelaCandidato.getValueAt(TabelaCandidato.getSelectedRow(), 0));
 
-        if (confirmacao == javax.swing.JOptionPane.YES_OPTION) {
-            // Remove a linha da tabela e a foto da lista
-            javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaCandidato.getModel();
-            modelo.removeRow(linhaSelecionada);
-            listaFotos.remove(linhaSelecionada);
+            cdao.delete(c);
+            //finalizou
 
-            // Limpa os campos
+            readTabelaCandidato();
+
             txtNomeCandidato.setText("");
+            boxCargoCandidato.setSelectedIndex(-1);
+            boxPartidoCandidato.setSelectedIndex(-1);
             txtNumCandidato.setText("");
-            caminhoFoto = "";
+            txtCpfCandidato.setText("");
+            txtNomeCandidato.requestFocus();
             Foto.setIcon(null);
             Foto.setText("FOTO");
-            txtNomeCandidato.requestFocus();
 
-            javax.swing.JOptionPane.showMessageDialog(this, "Candidato excluído com sucesso!");
         }
     }//GEN-LAST:event_ExcluirCandidatoActionPerformed
 
@@ -1010,90 +1005,114 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         // Obtém a linha selecionada
         int linhaSelecionada = TabelaCandidato.getSelectedRow();
 
-        if (linhaSelecionada == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione um candidato na tabela para atualizar.");
+    if (linhaSelecionada == -1) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Selecione um candidato na tabela para atualizar.");
+        return;
+    }
+
+    String nome = txtNomeCandidato.getText().trim();
+    String numeroStr = txtNumCandidato.getText().trim();
+
+    if (nome.isEmpty() || numeroStr.isEmpty() || boxCargoCandidato.getSelectedItem() == null || boxPartidoCandidato.getSelectedItem() == null) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos e selecione cargo e partido!");
+        return;
+    }
+
+    String cargo = boxCargoCandidato.getSelectedItem().toString();
+    String partido = boxPartidoCandidato.getSelectedItem().toString();
+
+    try {
+        int numero = Integer.parseInt(numeroStr);
+
+        // Busca o número do partido selecionado na tabela de partidos
+        String numeroPartido = "";
+        for (int i = 0; i < TabelaPartido.getRowCount(); i++) {
+            if (TabelaPartido.getValueAt(i, 2).toString().equals(partido)) {
+                numeroPartido = TabelaPartido.getValueAt(i, 1).toString();
+                break;
+            }
+        }
+
+        if (!numeroPartido.isEmpty() && !numeroStr.startsWith(numeroPartido)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "O número do candidato deve começar com " + numeroPartido + " (número do partido " + partido + ")!");
             return;
         }
 
-        // Pega os dados atualizados
-        String nome = txtNomeCandidato.getText().trim();
-        String numeroStr = txtNumCandidato.getText().trim();
+        // Busca a quantidade de dígitos exigida pelo cargo selecionado
+        int digitosExigidos = 0;
+        for (int i = 0; i < Tabelas.getRowCount(); i++) {
+            if (Tabelas.getValueAt(i, 1).toString().equals(cargo)) {
+                digitosExigidos = Integer.parseInt(Tabelas.getValueAt(i, 2).toString());
+                break;
+            }
+        }
 
-        if (nome.isEmpty() || numeroStr.isEmpty() || boxCargoCandidato.getSelectedItem() == null || boxPartidoCandidato.getSelectedItem() == null) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos para atualizar.");
+        if (digitosExigidos > 0 && numeroStr.length() != digitosExigidos) {
+            javax.swing.JOptionPane.showMessageDialog(this, "O cargo " + cargo + " exige exatamente " + digitosExigidos + " dígitos!");
             return;
         }
 
-        String cargo = boxCargoCandidato.getSelectedItem().toString();
-        String partido = boxPartidoCandidato.getSelectedItem().toString();
-
-        try {
-            // Valida se o número é um valor inteiro
-            int numero = Integer.parseInt(numeroStr);
-
-            // Busca o número do partido selecionado na tabela de partidos
-            String numeroPartido = "";
-            for (int i = 0; i < TabelaPartido.getRowCount(); i++) {
-                if (TabelaPartido.getValueAt(i, 2).toString().equals(partido)) {
-                    numeroPartido = TabelaPartido.getValueAt(i, 1).toString();
-                    break;
+        
+        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaCandidato.getModel();
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (i != linhaSelecionada) {
+                String numExistente = modelo.getValueAt(i, 1).toString();
+                String cargoExistente = modelo.getValueAt(i, 3).toString();
+                if (numExistente.equals(numeroStr) && cargoExistente.equals(cargo)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro candidato com esse número para este cargo!");
+                    return;
                 }
             }
-
-            // Verifica se o número do candidato inicia com o número do partido
-            if (!numeroPartido.isEmpty() && !numeroStr.startsWith(numeroPartido)) {
-                javax.swing.JOptionPane.showMessageDialog(this, "O número do candidato deve começar com " + numeroPartido + " (número do partido " + partido + ")!");
-                return;
-            }
-
-            // Busca a quantidade de dígitos exigida pelo cargo
-            int digitosExigidos = 0;
-            for (int i = 0; i < Tabelas.getRowCount(); i++) {
-                if (Tabelas.getValueAt(i, 1).toString().equals(cargo)) {
-                    digitosExigidos = Integer.parseInt(Tabelas.getValueAt(i, 2).toString());
-                    break;
-                }
-            }
-
-            if (digitosExigidos > 0 && numeroStr.length() != digitosExigidos) {
-                javax.swing.JOptionPane.showMessageDialog(this, "O cargo " + cargo + " exige exatamente " + digitosExigidos + " dígitos!");
-                return;
-            }
-
-            // Verifica duplicidade ignorando a própria linha selecionada
-            javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaCandidato.getModel();
-            for (int i = 0; i < modelo.getRowCount(); i++) {
-                if (i != linhaSelecionada) {
-                    String numExistente = modelo.getValueAt(i, 1).toString();
-                    String cargoExistente = modelo.getValueAt(i, 3).toString();
-                    if (numExistente.equals(numeroStr) && cargoExistente.equals(cargo)) {
-                        javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro candidato com esse número para este cargo!");
-                        return;
-                    }
-                }
-            }
-
-            // Atualiza os dados na tabela e a foto na lista
-            TabelaCandidato.setValueAt(numero, linhaSelecionada, 1);
-            TabelaCandidato.setValueAt(nome, linhaSelecionada, 2);
-            TabelaCandidato.setValueAt(cargo, linhaSelecionada, 3);
-            TabelaCandidato.setValueAt(partido, linhaSelecionada, 4);
-            listaFotos.set(linhaSelecionada, caminhoFoto);
-
-            // Limpa os campos
-            txtNomeCandidato.setText("");
-            txtNumCandidato.setText("");
-            caminhoFoto = "";
-            Foto.setIcon(null);
-            Foto.setText("FOTO");
-            txtNomeCandidato.requestFocus();
-
-            javax.swing.JOptionPane.showMessageDialog(this, "Candidato atualizado com sucesso!");
-
-        } catch (NumberFormatException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "O número do candidato deve conter apenas algarismos!");
         }
 
+        CargoDAO cargoDao = new CargoDAO();
+        Cargo ca = cargoDao.buscarPorNome(cargo);
+
+        PartidoDAO partidoDao = new PartidoDAO();
+        Partido pa = partidoDao.buscarPorSigla(partido);
+
+        // Correção 2: Pega o ID da linha selecionada
+        int idCandidato = Integer.parseInt(TabelaCandidato.getValueAt(linhaSelecionada, 0).toString());
+
+        Candidato c = new Candidato();
+        CandidatoDAO cdao = new CandidatoDAO();
+
+        c.setId(idCandidato);
+        c.setCargo(ca);
+        c.setPartido(pa);
+        c.setNome(nome);
+        c.setNumero(numero);
+        c.setCpf(txtCpfCandidato.getText());
+
+        // Correção 1: Se escolheu foto nova, lê do arquivo; senão, mantém a foto que já está no banco
+        if (!caminhoFoto.isEmpty()) {
+            c.setFoto(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(caminhoFoto)));
+        } else {
+            for (Candidato candBanco : cdao.consultarTodos()) {
+                if (candBanco.getId() == idCandidato) {
+                    c.setFoto(candBanco.getFoto());
+                    break;
+                }
+            }
+        }
+
+        cdao.atualizar(c);
+        readTabelaCandidato();
+
+        // Limpa os campos
+        txtNomeCandidato.setText("");
+        txtNumCandidato.setText("");
+        txtCpfCandidato.setText("");
+        caminhoFoto = "";
+        Foto.setIcon(null);
+        Foto.setText("FOTO");
+        txtNomeCandidato.requestFocus();
+
+    } catch (NumberFormatException e) {
+        javax.swing.JOptionPane.showMessageDialog(this, "O número do candidato deve conter apenas algarismos!");
+    } catch (java.io.IOException e) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Erro ao ler o arquivo da foto: " + e.getMessage());
+    }
     }//GEN-LAST:event_AtualizarCandidatoActionPerformed
 
     private void CadastrarCandidatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CadastrarCandidatoActionPerformed
@@ -1167,7 +1186,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             c.setPartido(pa);
             c.setNome(txtNomeCandidato.getText());
             c.setNumero(Integer.parseInt(txtNumCandidato.getText()));
-            
+            c.setCpf(txtCpfCandidato.getText());
             if (!caminhoFoto.isEmpty()) {
                 c.setFoto(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(caminhoFoto)));
                 }
@@ -1178,6 +1197,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
             listaFotos.add(caminhoFoto);
             
+            readTabelaCandidato();
 
             // Limpa os campos e restaura o quadro da foto
             txtNomeCandidato.setText("");
@@ -1358,7 +1378,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 c.setNome(txtNomeCargo.getText());
                 c.setDescricao(txtDescricaoCargo.getText());
                 c.setQuantidadeDigitos(Integer.parseInt(boxQntDigitosCargo.getSelectedItem().toString()));
-                c.setId((int)Tabelas.getValueAt(TabelaPartido.getSelectedRow(), 0));
+                c.setId((int)Tabelas.getValueAt(Tabelas.getSelectedRow(), 0));
 
                 cdao.atualizar(c);
                 //finalizou
@@ -1470,15 +1490,13 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
     private void PartidosCadastradosKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_PartidosCadastradosKeyReleased
         // TODO add your handling code here:
-        // TODO add your handling code here:
-
         // codigo que sera executado quando soltar o botao apos clicar na tabela
 
-        if(Tabelas.getSelectedRow() != -1) {
+        if(TabelaPartido.getSelectedRow() != -1) {
 
-            txtNumPartido.setText(Tabelas.getValueAt(Tabelas.getSelectedRow(), 1).toString());
-            txtSiglaPartido.setText(Tabelas.getValueAt(Tabelas.getSelectedRow(), 2).toString());
-            txtNomePartido.setText(Tabelas.getValueAt(Tabelas.getSelectedRow(), 3).toString());
+            txtNumPartido.setText(TabelaPartido.getValueAt(TabelaPartido.getSelectedRow(), 1).toString());
+            txtSiglaPartido.setText(TabelaPartido.getValueAt(TabelaPartido.getSelectedRow(), 2).toString());
+            txtNomePartido.setText(TabelaPartido.getValueAt(TabelaPartido.getSelectedRow(), 3).toString());
         }
     }//GEN-LAST:event_PartidosCadastradosKeyReleased
 
@@ -1505,9 +1523,58 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         }
     }//GEN-LAST:event_TabelaPartidoMouseClicked
 
-    private void jFormattedTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jFormattedTextField1ActionPerformed
+    private void txtCpfCandidatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCpfCandidatoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jFormattedTextField1ActionPerformed
+    }//GEN-LAST:event_txtCpfCandidatoActionPerformed
+
+    private void Candidatos_CadastradosKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Candidatos_CadastradosKeyReleased
+
+    }//GEN-LAST:event_Candidatos_CadastradosKeyReleased
+
+    private void PartidosCadastradosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PartidosCadastradosMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PartidosCadastradosMouseClicked
+
+    private void TabelaCandidatoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TabelaCandidatoMouseClicked
+        // TODO add your handling code here:
+        // TODO add your handling code here:
+        // codigo que sera executado quando soltar o botao apos clicar na tabela
+        int linhaSelecionada = TabelaCandidato.getSelectedRow();
+
+        if (linhaSelecionada != -1) {
+            // Preenche os campos com as colunas existentes 
+            txtNumCandidato.setText(TabelaCandidato.getValueAt(linhaSelecionada, 1).toString());
+            txtNomeCandidato.setText(TabelaCandidato.getValueAt(linhaSelecionada, 2).toString());
+            boxCargoCandidato.setSelectedItem(TabelaCandidato.getValueAt(linhaSelecionada, 3).toString());
+            boxPartidoCandidato.setSelectedItem(TabelaCandidato.getValueAt(linhaSelecionada, 4).toString());
+
+            // Busca o candidato completo no banco pelo ID para carregar CPF e Foto
+            int idCandidato = Integer.parseInt(TabelaCandidato.getValueAt(linhaSelecionada, 0).toString());
+            CandidatoDAO cdao = new CandidatoDAO();
+
+            for (Candidato c : cdao.consultarTodos()) {
+                if (c.getId() == idCandidato) {
+
+                    txtCpfCandidato.setText(c.getCpf());
+
+
+                    // Exibe a foto salva no banco de dados (byte[])
+                    if (c.getFoto() != null && c.getFoto().length > 0) {
+                        javax.swing.ImageIcon iconeOriginal = new javax.swing.ImageIcon(c.getFoto());
+                        java.awt.Image imagemAjustada = iconeOriginal.getImage().getScaledInstance(
+                            Foto.getWidth(), Foto.getHeight(), java.awt.Image.SCALE_SMOOTH);
+                        Foto.setText("");
+                        Foto.setIcon(new javax.swing.ImageIcon(imagemAjustada));
+                    } else {
+                        Foto.setIcon(null);
+                        Foto.setText("FOTO");
+                    }
+                    break;
+                }
+            }
+        }
+        
+    }//GEN-LAST:event_TabelaCandidatoMouseClicked
 
     /**
      * @param args the comêmand line arguments
@@ -1588,7 +1655,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JComboBox<String> boxCargoCandidato;
     private javax.swing.JComboBox<String> boxPartidoCandidato;
     private javax.swing.JComboBox<String> boxQntDigitosCargo;
-    private javax.swing.JFormattedTextField jFormattedTextField1;
+    private javax.swing.JFormattedTextField txtCpfCandidato;
     private javax.swing.JTextArea txtDescricaoCargo;
     private javax.swing.JTextField txtNomeCandidato;
     private javax.swing.JTextField txtNomeCargo;

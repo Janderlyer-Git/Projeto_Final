@@ -48,4 +48,5 @@ public class Candidato extends Pessoa {
 
     public int getVotos() { return votos; }
     public void setVotos(int votos) { this.votos = votos; }
+    
 }
