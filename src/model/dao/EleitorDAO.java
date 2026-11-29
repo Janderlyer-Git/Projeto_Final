@@ -17,15 +17,14 @@ public class EleitorDAO {
     //inserir os dados de uma pessoa no mysql
     public void inserir(Eleitor el){
       try{   
-        String sql = "insert into Eleitor (nome, cpf, tituloEleitoral, zona, secao, jaVotou) values ( ?, ?, ?, ?, ?, ?)";
+        String sql = "insert into Eleitor (nome, cpf, tituloEleitoral, zona, jaVotou) values ( ?, ?, ?, ?, ?)";
         PreparedStatement ps = conexao.prepareStatement(sql);
         
         ps.setString(1, el.getNome());
         ps.setString(2, el.getCpf());
         ps.setString(3, el.getTituloEleitoral());
         ps.setString(4, el.getZona());
-        ps.setString(5, el.getSecao());
-        ps.setBoolean(6, el.isJaVotou());
+        ps.setBoolean(5, el.isJaVotou());
          
         ps.executeUpdate();
         
@@ -47,7 +46,7 @@ public class EleitorDAO {
             while (rs.next()){
                 Eleitor el = new Eleitor(rs.getInt("id"), rs.getString("nome"),
                 rs.getString("cpf"), rs.getString("tituloEleitoral"), rs.getString("zona"),
-                rs.getString("secao"), rs.getBoolean("jaVotou"));
+                rs.getBoolean("jaVotou"));
                
                 eleitor.add(el);
             }
@@ -63,16 +62,15 @@ public class EleitorDAO {
    
    public void atualizar(Eleitor el){
       try{   
-        String sql = "UPDATE Eleitor SET nome = ?, cpf = ?, tituloEleitoral = ?, zona = ?, secao = ?, jaVotou = ? WHERE id = ?";
+        String sql = "UPDATE Eleitor SET nome = ?, cpf = ?, tituloEleitoral = ?, zona = ?, jaVotou = ? WHERE id = ?";
         PreparedStatement ps = conexao.prepareStatement(sql);
         
         ps.setString(1, el.getNome());
         ps.setString(2, el.getCpf());
         ps.setString(3, el.getTituloEleitoral());
         ps.setString(4, el.getZona());
-        ps.setString(5, el.getSecao());
-        ps.setBoolean(6, el.isJaVotou());
-        ps.setInt(7, el.getId());
+        ps.setBoolean(5, el.isJaVotou());
+        ps.setInt(6, el.getId());
 
          
         ps.executeUpdate();
