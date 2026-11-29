@@ -34,10 +34,14 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         
         DefaultTableModel modeloCandidato = (DefaultTableModel) TabelaCandidato.getModel();
         TabelaCandidato.setRowSorter(new TableRowSorter(modeloCandidato));
+        
+        DefaultTableModel modeloEleitor = (DefaultTableModel) TabelaEleitor.getModel();
+        TabelaEleitor.setRowSorter(new TableRowSorter(modeloEleitor));
     
         readTabelaCargo();
         readTabelaPartido();
         readTabelaCandidato();
+        readTabelaEleitor();
     }
     
     
@@ -66,7 +70,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
         PartidoDAO pdao = new PartidoDAO();
 
-        for (Partido p : pdao.consultarTodos()) { // ajuste o nome do método se no seu PartidoDAO for diferente
+        for (Partido p : pdao.consultarTodos()) { 
             modelo.addRow(new Object[]{
                 p.getId(),
                 p.getNumeroPartido(),
@@ -89,6 +93,23 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 c.getNome(),
                 c.getCargo().getNome(),
                 c.getPartido().getNomePartido()
+            });
+        }
+    }
+    
+    public void readTabelaEleitor() {
+        DefaultTableModel modelo = (DefaultTableModel) TabelaEleitor.getModel();
+        modelo.setNumRows(0);
+
+        EleitorDAO edao = new EleitorDAO();
+
+        for (Eleitor e : edao.consultarTodos()) { 
+            modelo.addRow(new Object[]{
+                e.getId(),
+                e.getNome(),
+                e.getCpf(),
+                e.getTituloEleitoral(),
+                e.isJaVotou()
             });
         }
     }
@@ -154,16 +175,18 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         PartidoCandidato1 = new javax.swing.JLabel();
         Eleitor = new javax.swing.JPanel();
         NomeEleitor = new javax.swing.JLabel();
-        NomeEleitor_Caixa = new javax.swing.JTextField();
+        txtNomeEleitor = new javax.swing.JTextField();
         CpfEleitor = new javax.swing.JLabel();
-        CpfEleitor_Caixa = new javax.swing.JFormattedTextField();
+        txtCpfEleitor = new javax.swing.JFormattedTextField();
         TituloEleitor = new javax.swing.JLabel();
-        TituloEleitor_Caixa = new javax.swing.JFormattedTextField();
+        txtTituloEleitor = new javax.swing.JFormattedTextField();
         ExcluirEleitor = new javax.swing.JButton();
         CadastrarEleitor = new javax.swing.JButton();
         AtualizarEleitor = new javax.swing.JButton();
         Eleitores_Cadastrados = new javax.swing.JScrollPane();
         TabelaEleitor = new javax.swing.JTable();
+        boxZonaEleitor = new javax.swing.JComboBox<>();
+        TituloEleitor1 = new javax.swing.JLabel();
         Apuracao = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -632,21 +655,21 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         CpfEleitor.setText("CPF");
 
         try {
-            CpfEleitor_Caixa.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("###.###.###-##")));
+            txtCpfEleitor.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("###.###.###-##")));
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
-        CpfEleitor_Caixa.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtCpfEleitor.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
         TituloEleitor.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
-        TituloEleitor.setText("Titulo do Eleitor");
+        TituloEleitor.setText("Zona");
 
         try {
-            TituloEleitor_Caixa.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("############")));
+            txtTituloEleitor.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("############")));
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
-        TituloEleitor_Caixa.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtTituloEleitor.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
         ExcluirEleitor.setBackground(new java.awt.Color(204, 0, 0));
         ExcluirEleitor.setText("Excluir");
@@ -659,6 +682,17 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         AtualizarEleitor.setBackground(new java.awt.Color(51, 204, 255));
         AtualizarEleitor.setText("Atualizar");
         AtualizarEleitor.addActionListener(this::AtualizarEleitorActionPerformed);
+
+        Eleitores_Cadastrados.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                Eleitores_CadastradosMouseClicked(evt);
+            }
+        });
+        Eleitores_Cadastrados.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                Eleitores_CadastradosKeyPressed(evt);
+            }
+        });
 
         TabelaEleitor.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -683,52 +717,70 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         });
         Eleitores_Cadastrados.setViewportView(TabelaEleitor);
 
+        boxZonaEleitor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Nordeste", "Norte", "Centro-este", "Sudeste", "Sul" }));
+        boxZonaEleitor.setSelectedIndex(-1);
+
+        TituloEleitor1.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        TituloEleitor1.setText("Titulo do Eleitor");
+
         javax.swing.GroupLayout EleitorLayout = new javax.swing.GroupLayout(Eleitor);
         Eleitor.setLayout(EleitorLayout);
         EleitorLayout.setHorizontalGroup(
             EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(Eleitores_Cadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 878, Short.MAX_VALUE)
             .addGroup(EleitorLayout.createSequentialGroup()
                 .addGap(74, 74, 74)
                 .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(CpfEleitor)
                     .addComponent(NomeEleitor)
-                    .addComponent(TituloEleitor))
+                    .addComponent(TituloEleitor)
+                    .addComponent(TituloEleitor1))
                 .addGap(18, 18, 18)
-                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(NomeEleitor_Caixa)
-                    .addComponent(CpfEleitor_Caixa, javax.swing.GroupLayout.DEFAULT_SIZE, 285, Short.MAX_VALUE)
-                    .addComponent(TituloEleitor_Caixa))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, EleitorLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(AtualizarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(CadastrarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(ExcluirEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(EleitorLayout.createSequentialGroup()
+                        .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtCpfEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtTituloEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(CadastrarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, EleitorLayout.createSequentialGroup()
+                        .addComponent(boxZonaEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(AtualizarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, EleitorLayout.createSequentialGroup()
+                        .addComponent(txtNomeEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 285, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(ExcluirEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(111, 111, 111))
-            .addComponent(Eleitores_Cadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 878, Short.MAX_VALUE)
         );
         EleitorLayout.setVerticalGroup(
             EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(EleitorLayout.createSequentialGroup()
                 .addGap(8, 8, 8)
-                .addComponent(ExcluirEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(NomeEleitor)
-                    .addComponent(NomeEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(CpfEleitor)
-                    .addComponent(CpfEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(CadastrarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(ExcluirEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(txtNomeEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(NomeEleitor)))
+                .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(EleitorLayout.createSequentialGroup()
+                        .addGap(35, 35, 35)
+                        .addComponent(CadastrarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(EleitorLayout.createSequentialGroup()
+                        .addGap(28, 28, 28)
+                        .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(CpfEleitor)
+                            .addComponent(txtCpfEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(28, 28, 28)
+                        .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtTituloEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(TituloEleitor1))))
                 .addGap(18, 18, 18)
                 .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(boxZonaEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(TituloEleitor)
-                    .addComponent(TituloEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(AtualizarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addComponent(AtualizarEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(23, 23, 23)
                 .addComponent(Eleitores_Cadastrados, javax.swing.GroupLayout.PREFERRED_SIZE, 293, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -789,7 +841,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private void TabelaEleitorMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TabelaEleitorMouseClicked
 
         // Verifica se foi clique com o botão esquerdo
-        if (evt.getButton() == java.awt.event.MouseEvent.BUTTON1) {
             // Obtém a linha selecionada
             int linhaSelecionada = TabelaEleitor.getSelectedRow();
 
@@ -800,11 +851,10 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 String titulo = TabelaEleitor.getValueAt(linhaSelecionada, 3).toString();
 
                 // Preenche os campos do formulário
-                NomeEleitor_Caixa.setText(nome);
-                CpfEleitor_Caixa.setText(cpf);
-                TituloEleitor_Caixa.setText(titulo);
+                txtNomeEleitor.setText(nome);
+                txtCpfEleitor.setText(cpf);
+                txtTituloEleitor.setText(titulo);
             }
-        }
     }//GEN-LAST:event_TabelaEleitorMouseClicked
 
     private void AtualizarEleitorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AtualizarEleitorActionPerformed
@@ -817,19 +867,22 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             return;
         }
 
-        // Pega os dados atualizados dos campos
-        String nome = NomeEleitor_Caixa.getText().trim();
-        String cpf = CpfEleitor_Caixa.getText().trim();
-        String titulo = TituloEleitor_Caixa.getText().trim();
+        // Pega os dados digitados nos campos
+        String nome = txtNomeEleitor.getText().trim();
+        String cpf = txtCpfEleitor.getText().trim();
+        String titulo = txtTituloEleitor.getText().trim();
+        
 
+        // Remove pontos, traços e espaços para contar apenas os números
         String cpfNumeros = cpf.replaceAll("[^0-9]", "");
         String tituloNumeros = titulo.replaceAll("[^0-9]", "");
 
-        if (nome.isEmpty() || cpfNumeros.isEmpty() || tituloNumeros.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos para atualizar.");
+        if (nome.isEmpty() || cpfNumeros.isEmpty() || tituloNumeros.isEmpty() || boxZonaEleitor.getSelectedItem().toString().isEmpty() ){
+            javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos do eleitor!");
             return;
         }
 
+        // Valida a quantidade exata de dígitos do CPF e do Título
         if (cpfNumeros.length() != 11) {
             javax.swing.JOptionPane.showMessageDialog(this, "O CPF deve conter exatamente 11 dígitos!");
             return;
@@ -840,38 +893,48 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             return;
         }
 
-        // Verifica duplicidade ignorando a própria linha selecionada
+        // Verifica se já existe eleitor com o mesmo CPF ou Título
         javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaEleitor.getModel();
         for (int i = 0; i < modelo.getRowCount(); i++) {
-            if (i != linhaSelecionada) {
-                String cpfExistente = modelo.getValueAt(i, 2).toString().replaceAll("[^0-9]", "");
-                String tituloExistente = modelo.getValueAt(i, 3).toString().replaceAll("[^0-9]", "");
+            String cpfExistente = modelo.getValueAt(i, 2).toString().replaceAll("[^0-9]", "");
+            String tituloExistente = modelo.getValueAt(i, 3).toString().replaceAll("[^0-9]", "");
 
-                if (cpfExistente.equals(cpfNumeros)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro eleitor cadastrado com este CPF!");
-                    return;
-                }
+            if (cpfExistente.equals(cpfNumeros)) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Já existe um eleitor cadastrado com este CPF!");
+                return;
+            }
 
-                if (tituloExistente.equals(tituloNumeros)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro eleitor cadastrado com este Título!");
-                    return;
-                }
+            if (tituloExistente.equals(tituloNumeros)) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Já existe um eleitor cadastrado com este Título!");
+                return;
             }
         }
 
-        // Atualiza os dados na tabela visual
-        TabelaEleitor.setValueAt(nome, linhaSelecionada, 1);
-        TabelaEleitor.setValueAt(cpf, linhaSelecionada, 2);
-        TabelaEleitor.setValueAt(titulo, linhaSelecionada, 3);
+        // Adiciona o eleitor na tabela com status inicial "Não" na coluna Votou
+        Eleitor e = new Eleitor();
+        EleitorDAO edao = new EleitorDAO();
 
+        e.setNome(txtNomeEleitor.getText());
+        e.setCpf(txtCpfEleitor.getText());
+        e.setTituloEleitoral(txtTituloEleitor.getText());
+        e.setZona(boxZonaEleitor.getSelectedItem().toString());
+        e.setJaVotou(false);
+        e.setId((int)TabelaEleitor.getValueAt(TabelaEleitor.getSelectedRow(), 0));
+
+        edao.atualizar(e);
+        //finalizou
+
+        readTabelaEleitor();
+        
         // Limpa os campos
-        NomeEleitor_Caixa.setText("");
-        CpfEleitor_Caixa.setValue(null);
-        CpfEleitor_Caixa.setText("");
-        TituloEleitor_Caixa.setValue(null);
-        TituloEleitor_Caixa.setText("");
-        NomeEleitor_Caixa.requestFocus();
-
+        txtNomeEleitor.setText("");
+        txtCpfEleitor.setValue(null);
+        txtCpfEleitor.setText("");
+        txtTituloEleitor.setValue(null);
+        txtTituloEleitor.setText("");
+        txtNomeEleitor.requestFocus();
+        boxZonaEleitor.setSelectedIndex(-1);
+        
         javax.swing.JOptionPane.showMessageDialog(this, "Eleitor atualizado com sucesso!");
 
     }//GEN-LAST:event_AtualizarEleitorActionPerformed
@@ -879,9 +942,9 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private void CadastrarEleitorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CadastrarEleitorActionPerformed
 
         // Pega os dados digitados nos campos
-        String nome = NomeEleitor_Caixa.getText().trim();
-        String cpf = CpfEleitor_Caixa.getText().trim();
-        String titulo = TituloEleitor_Caixa.getText().trim();
+        String nome = txtNomeEleitor.getText().trim();
+        String cpf = txtCpfEleitor.getText().trim();
+        String titulo = txtTituloEleitor.getText().trim();
 
         // Remove pontos, traços e espaços para contar apenas os números
         String cpfNumeros = cpf.replaceAll("[^0-9]", "");
@@ -921,16 +984,28 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         }
 
         // Adiciona o eleitor na tabela com status inicial "Não" na coluna Votou
-        int novoId = modelo.getRowCount() + 1;
-        modelo.addRow(new Object[]{novoId, nome, cpf, titulo, "Não"});
+        Eleitor e = new Eleitor();
+        EleitorDAO edao = new EleitorDAO();
+
+        e.setNome(txtNomeEleitor.getText());
+        e.setCpf(txtCpfEleitor.getText());
+        e.setTituloEleitoral(txtTituloEleitor.getText());
+        e.setZona(boxZonaEleitor.getSelectedItem().toString());
+        e.setJaVotou(false);
+
+        edao.inserir(e);
+        //finalizou
+
+        readTabelaEleitor();
 
         // Limpa os campos do formulário
-        NomeEleitor_Caixa.setText("");
-        CpfEleitor_Caixa.setValue(null);
-        CpfEleitor_Caixa.setText("");
-        TituloEleitor_Caixa.setValue(null);
-        TituloEleitor_Caixa.setText("");
-        NomeEleitor_Caixa.requestFocus();
+        txtNomeEleitor.setText("");
+        txtCpfEleitor.setValue(null);
+        txtCpfEleitor.setText("");
+        txtTituloEleitor.setValue(null);
+        txtTituloEleitor.setText("");
+        txtNomeEleitor.requestFocus();
+        boxZonaEleitor.setSelectedIndex(-1);
 
     }//GEN-LAST:event_CadastrarEleitorActionPerformed
 
@@ -951,17 +1026,27 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             javax.swing.JOptionPane.YES_NO_OPTION);
 
         if (confirmacao == javax.swing.JOptionPane.YES_OPTION) {
-            // Remove a linha da tabela visual
-            javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaEleitor.getModel();
-            modelo.removeRow(linhaSelecionada);
+         
+            
+            //Apaga do banco de dados
+            Eleitor e = new Eleitor();
+            EleitorDAO edao = new EleitorDAO();
+
+            e.setId((int)TabelaPartido.getValueAt(TabelaPartido.getSelectedRow(), 0));
+
+            edao.delete(e);
+            //finalizou
+
+            readTabelaEleitor();  //Atualiza a tabela
 
             // Limpa os campos
-            NomeEleitor_Caixa.setText("");
-            CpfEleitor_Caixa.setValue(null);
-            CpfEleitor_Caixa.setText("");
-            TituloEleitor_Caixa.setValue(null);
-            TituloEleitor_Caixa.setText("");
-            NomeEleitor_Caixa.requestFocus();
+            txtNomeEleitor.setText("");
+            txtCpfEleitor.setValue(null);
+            txtCpfEleitor.setText("");
+            txtTituloEleitor.setValue(null);
+            txtTituloEleitor.setText("");
+            txtNomeEleitor.requestFocus();
+            boxZonaEleitor.setSelectedIndex(-1);
 
             javax.swing.JOptionPane.showMessageDialog(this, "Eleitor excluído com sucesso!");
         }
@@ -1102,6 +1187,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         // Limpa os campos
         txtNomeCandidato.setText("");
         txtNumCandidato.setText("");
+        txtCpfCandidato.setValue(null);
         txtCpfCandidato.setText("");
         caminhoFoto = "";
         Foto.setIcon(null);
@@ -1206,6 +1292,9 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             Foto.setIcon(null);
             Foto.setText("FOTO");
             txtNomeCandidato.requestFocus();
+            txtCpfCandidato.setValue(null);
+            txtCpfCandidato.setText("");
+            
 
         } catch (NumberFormatException e) {
             javax.swing.JOptionPane.showMessageDialog(this, "O número do candidato deve conter apenas algarismos!");
@@ -1576,6 +1665,23 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         
     }//GEN-LAST:event_TabelaCandidatoMouseClicked
 
+    private void Eleitores_CadastradosKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Eleitores_CadastradosKeyPressed
+        // TODO add your handling code here:
+        if(TabelaEleitor.getSelectedRow() != -1) {
+
+            txtNomeEleitor.setText(TabelaEleitor.getValueAt(TabelaEleitor.getSelectedRow(), 1).toString());
+            txtCpfEleitor.setText(TabelaEleitor.getValueAt(TabelaEleitor.getSelectedRow(), 2).toString());
+            txtTituloEleitor.setText(TabelaEleitor.getValueAt(TabelaEleitor.getSelectedRow(), 3).toString());
+            
+        }
+    }//GEN-LAST:event_Eleitores_CadastradosKeyPressed
+
+    private void Eleitores_CadastradosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Eleitores_CadastradosMouseClicked
+        // TODO add your handling code here:
+        
+        
+    }//GEN-LAST:event_Eleitores_CadastradosMouseClicked
+
     /**
      * @param args the comêmand line arguments
      */
@@ -1617,7 +1723,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JLabel CargoCandidato;
     private javax.swing.JScrollPane Cargos_Cadastrados;
     private javax.swing.JLabel CpfEleitor;
-    private javax.swing.JFormattedTextField CpfEleitor_Caixa;
     private javax.swing.JLabel Descricao;
     private javax.swing.JScrollPane DescricaoCaixa;
     private javax.swing.JLabel Digitos;
@@ -1631,7 +1736,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JLabel NomeCandidato;
     private javax.swing.JLabel NomeCargo;
     private javax.swing.JLabel NomeEleitor;
-    private javax.swing.JTextField NomeEleitor_Caixa;
     private javax.swing.JLabel NomePartido;
     private javax.swing.JLabel NumeroCandidato;
     private javax.swing.JLabel NumeroPartido;
@@ -1651,18 +1755,22 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JTable Tabelas;
     private javax.swing.JLabel TituloAdm;
     private javax.swing.JLabel TituloEleitor;
-    private javax.swing.JFormattedTextField TituloEleitor_Caixa;
+    private javax.swing.JLabel TituloEleitor1;
     private javax.swing.JComboBox<String> boxCargoCandidato;
     private javax.swing.JComboBox<String> boxPartidoCandidato;
     private javax.swing.JComboBox<String> boxQntDigitosCargo;
+    private javax.swing.JComboBox<String> boxZonaEleitor;
     private javax.swing.JFormattedTextField txtCpfCandidato;
+    private javax.swing.JFormattedTextField txtCpfEleitor;
     private javax.swing.JTextArea txtDescricaoCargo;
     private javax.swing.JTextField txtNomeCandidato;
     private javax.swing.JTextField txtNomeCargo;
+    private javax.swing.JTextField txtNomeEleitor;
     private javax.swing.JTextField txtNomePartido;
     private javax.swing.JTextField txtNumCandidato;
     private javax.swing.JTextField txtNumPartido;
     private javax.swing.JTextField txtSiglaPartido;
+    private javax.swing.JFormattedTextField txtTituloEleitor;
     // End of variables declaration//GEN-END:variables
 
 
