@@ -4,23 +4,30 @@
  */
 package view;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+
+import conection.Conexao;
 /**
  *
  * @author janderlyer
  */
 public class Urna extends javax.swing.JFrame {
 
-    private TelaAdm telaAdm;
-    private int linhaEleitorAtual = -1;
+   private List<Object[]> listaCargos = new ArrayList<>(); // {idCargo, nomeCargo, digitos}
+private int indiceCargoAtual = 0;
+private int idEleitorAtual = -1;
+private Integer idCandidatoAtual = null; // null = branco ou nulo
+private String numeroDigitado = "";
+private boolean votoBranco = false;
+private boolean urnaLiberada = false;
     
 private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Urna.class.getName());
 
-
-int indiceCargoAtual = 0;
-int idEleitorAtual = -1;
-String numeroDigitado = "";
-boolean votoBranco = false;
-boolean urnaLiberada = false;
 
 // Construtor padrão mantido para o NetBeans
 public Urna() {
@@ -70,10 +77,11 @@ private void atualizarQuadrados(String numero, int digitosCargo) {
 private void carregarCargoAtual() {
     numeroDigitado = "";
     votoBranco = false;
+    idCandidatoAtual = null;
 
-    javax.swing.table.DefaultTableModel modeloCargos = telaAdm.getModeloCargos();
-    String nomeCargo = modeloCargos.getValueAt(indiceCargoAtual, 1).toString();
-    int digitosCargo = Integer.parseInt(modeloCargos.getValueAt(indiceCargoAtual, 2).toString());
+    Object[] cargo = listaCargos.get(indiceCargoAtual);
+    String nomeCargo = cargo[1].toString();
+    int digitosCargo = (int) cargo[2];
 
     CargoVoto.setText(nomeCargo.toUpperCase());
     NomeVoto.setText("Nome:");
@@ -82,7 +90,6 @@ private void carregarCargoAtual() {
     FotoVoto.setText("Foto");
     atualizarQuadrados("", digitosCargo);
 }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -95,9 +102,8 @@ private void carregarCargoAtual() {
         jComboBox1 = new javax.swing.JComboBox<>();
         PainelEleitor = new javax.swing.JPanel();
         TituloEleitor = new javax.swing.JLabel();
-        TituloEleitor_Caixa = new javax.swing.JTextField();
         LiberarUrna = new javax.swing.JButton();
-        SairUrna = new javax.swing.JButton();
+        TituloEleitor_Caixa = new javax.swing.JFormattedTextField();
         PainelTela = new javax.swing.JPanel();
         Seuvotopara = new javax.swing.JLabel();
         CargoVoto = new javax.swing.JLabel();
@@ -111,6 +117,8 @@ private void carregarCargoAtual() {
         PartidoVoto = new javax.swing.JLabel();
         FotoVoto = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
+        Nome_Urna = new javax.swing.JLabel();
+        Partido_Urna = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         JusticaEleitoral = new javax.swing.JLabel();
         Btn1 = new javax.swing.JButton();
@@ -140,9 +148,11 @@ private void carregarCargoAtual() {
         LiberarUrna.setText("Liberar Urna");
         LiberarUrna.addActionListener(this::LiberarUrnaActionPerformed);
 
-        SairUrna.setBackground(new java.awt.Color(204, 0, 0));
-        SairUrna.setText("Sair");
-        SairUrna.addActionListener(this::SairUrnaActionPerformed);
+        try {
+            TituloEleitor_Caixa.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("############")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
 
         javax.swing.GroupLayout PainelEleitorLayout = new javax.swing.GroupLayout(PainelEleitor);
         PainelEleitor.setLayout(PainelEleitorLayout);
@@ -151,24 +161,20 @@ private void carregarCargoAtual() {
             .addGroup(PainelEleitorLayout.createSequentialGroup()
                 .addGap(37, 37, 37)
                 .addComponent(TituloEleitor)
-                .addGap(18, 18, 18)
-                .addComponent(TituloEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 310, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(TituloEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(LiberarUrna, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(SairUrna, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(46, 46, 46))
+                .addGap(26, 26, 26))
         );
         PainelEleitorLayout.setVerticalGroup(
             PainelEleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelEleitorLayout.createSequentialGroup()
                 .addContainerGap(23, Short.MAX_VALUE)
-                .addGroup(PainelEleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addGroup(PainelEleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(LiberarUrna, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(TituloEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(SairUrna, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(TituloEleitor, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(PainelEleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(TituloEleitor_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(LiberarUrna, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(TituloEleitor, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(11, 11, 11))
         );
 
@@ -222,6 +228,10 @@ private void carregarCargoAtual() {
         jLabel1.setText("Aperte a tecla: CONFIRMA para confirmar / CORRIGE para reiniciar");
         jLabel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
+        Nome_Urna.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+
+        Partido_Urna.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+
         javax.swing.GroupLayout PainelTelaLayout = new javax.swing.GroupLayout(PainelTela);
         PainelTela.setLayout(PainelTelaLayout);
         PainelTelaLayout.setHorizontalGroup(
@@ -229,8 +239,14 @@ private void carregarCargoAtual() {
             .addGroup(PainelTelaLayout.createSequentialGroup()
                 .addGap(35, 35, 35)
                 .addGroup(PainelTelaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(PartidoVoto)
-                    .addComponent(NomeVoto, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(PainelTelaLayout.createSequentialGroup()
+                        .addComponent(NomeVoto, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(Nome_Urna, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(PainelTelaLayout.createSequentialGroup()
+                        .addComponent(PartidoVoto)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(Partido_Urna, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(PainelTelaLayout.createSequentialGroup()
                         .addGroup(PainelTelaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(PainelTelaLayout.createSequentialGroup()
@@ -271,7 +287,7 @@ private void carregarCargoAtual() {
                                         .addGap(110, 110, 110)
                                         .addComponent(NumeroVoto, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addGroup(PainelTelaLayout.createSequentialGroup()
-                                        .addGap(102, 102, 102)
+                                        .addGap(105, 105, 105)
                                         .addComponent(Digito1, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))))
                             .addGroup(PainelTelaLayout.createSequentialGroup()
                                 .addGap(182, 182, 182)
@@ -285,10 +301,14 @@ private void carregarCargoAtual() {
                             .addComponent(Digito4, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(Digito5, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addGap(20, 20, 20)
-                .addComponent(NomeVoto)
-                .addGap(27, 27, 27)
-                .addComponent(PartidoVoto)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 75, Short.MAX_VALUE)
+                .addGroup(PainelTelaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(NomeVoto)
+                    .addComponent(Nome_Urna, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(PainelTelaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(PartidoVoto)
+                    .addComponent(Partido_Urna, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 134, Short.MAX_VALUE)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
@@ -547,53 +567,58 @@ private void carregarCargoAtual() {
     }//GEN-LAST:event_Btn0ActionPerformed
 
     private void LiberarUrnaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LiberarUrnaActionPerformed
-        // TODO add your handling code here:
-        if (telaAdm == null) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Abra a Urna pelo Painel Administrativo!");
-        return;
-    }
-
-    if (telaAdm.getModeloCargos().getRowCount() == 0) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Nenhum cargo cadastrado para votação!");
-        return;
-    }
-
-    // Extrai apenas os números do título digitado
-    String tituloDigitado = TituloEleitor_Caixa.getText().replaceAll("[^0-9]", "");
-
+       
+        
+        String tituloDigitado = TituloEleitor_Caixa.getText().replaceAll("[^0-9]", "");
     if (tituloDigitado.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Digite o Título de Eleitor!");
+        JOptionPane.showMessageDialog(this, "Digite o Título de Eleitor!");
         return;
     }
 
-    // Procura o eleitor na tabela da TelaAdm
-    javax.swing.table.DefaultTableModel modeloEleitores = telaAdm.getModeloEleitores();
-    linhaEleitorAtual = -1;
-
-    for (int i = 0; i < modeloEleitores.getRowCount(); i++) {
-        String tituloTabela = modeloEleitores.getValueAt(i, 3).toString().replaceAll("[^0-9]", "");
-        if (tituloTabela.equals(tituloDigitado)) {
-            linhaEleitorAtual = i;
-            break;
+    try (Connection con = Conexao.getConexao()) {
+        //  Carrega os cargos do banco
+        listaCargos.clear();
+        String sqlCargos = "SELECT id, nome, digitos FROM Cargo ORDER BY id";
+        try (PreparedStatement ps = con.prepareStatement(sqlCargos);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                listaCargos.add(new Object[]{
+                    rs.getInt("id"),
+                    rs.getString("nome"),
+                    rs.getInt("digitos")
+                });
+            }
         }
-    }
 
-    if (linhaEleitorAtual == -1) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Título de Eleitor não cadastrado!");
-        return;
-    }
+        if (listaCargos.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nenhum cargo cadastrado no banco!");
+            return;
+        }
+        // Busca o eleitor pelo título
+        String sqlEleitor = "SELECT id, jaVotou FROM Eleitor WHERE REPLACE(REPLACE(REPLACE(tituloEleitoral, ' ', ''), '.', ''), '-', '') = ?";
+        try (PreparedStatement ps = con.prepareStatement(sqlEleitor)) {
+            ps.setString(1, tituloDigitado);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    JOptionPane.showMessageDialog(this, "Título de Eleitor não cadastrado!");
+                    return;
+                }
+                if (rs.getBoolean("votou")) {
+                    JOptionPane.showMessageDialog(this, "Este eleitor já registrou seu voto!");
+                    return;
+                }
+                idEleitorAtual = rs.getInt("id");
+            }
+        }
 
-    // Verifica se o eleitor já votou
-    String jaVotou = modeloEleitores.getValueAt(linhaEleitorAtual, 4).toString();
-    if (jaVotou.equalsIgnoreCase("Sim")) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Este eleitor já registrou seu voto!");
-        return;
-    }
+        // Libera a urna
+        indiceCargoAtual = 0;
+        bloquearUrna(false);
+        carregarCargoAtual();
 
-    // Libera o teclado e inicia pelo primeiro cargo
-    indiceCargoAtual = 0;
-    bloquearUrna(false);
-    carregarCargoAtual();
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Erro ao acessar o banco: " + e.getMessage());
+    }
         
     }//GEN-LAST:event_LiberarUrnaActionPerformed
 
@@ -618,48 +643,52 @@ private void carregarCargoAtual() {
     }//GEN-LAST:event_CorrigirActionPerformed
 
     private void ConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ConfirmarActionPerformed
-       
-       javax.swing.table.DefaultTableModel modeloCargos = telaAdm.getModeloCargos();
-    int digitosCargo = Integer.parseInt(modeloCargos.getValueAt(indiceCargoAtual, 2).toString());
+       Object[] cargo = listaCargos.get(indiceCargoAtual);
+    int idCargo = (int) cargo[0];
+    int digitosCargo = (int) cargo[2];
 
-    // Impede confirmar antes de preencher todos os dígitos (exceto voto em branco)
     if (!votoBranco && numeroDigitado.length() < digitosCargo) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Complete o número do candidato ou aperte BRANCO!");
+        JOptionPane.showMessageDialog(this, "Complete o número do candidato ou aperte BRANCO!");
         return;
     }
 
-    // Avança para o próximo cargo ou finaliza a votação do eleitor
-    indiceCargoAtual++;
+    try (Connection con = Conexao.getConexao()) {
+        // Registra o voto no banco
+        String tipoVoto = votoBranco ? "BRANCO" : (idCandidatoAtual != null ? "VALIDO" : "NULO");
+        String sqlVoto = "INSERT INTO Voto (id_cargo, id_candidato, tipo) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sqlVoto)) {
+            ps.setInt(1, idCargo);
+            if (idCandidatoAtual != null) {
+                ps.setInt(2, idCandidatoAtual);
+            } else {
+                ps.setNull(2, java.sql.Types.INTEGER);
+            }
+            ps.setString(3, tipoVoto);
+            ps.executeUpdate();
+        }
 
-    if (indiceCargoAtual < modeloCargos.getRowCount()) {
-        carregarCargoAtual();
-    } else {
-        // Marca na tabela da TelaAdm que este eleitor já votou
-        telaAdm.getModeloEleitores().setValueAt("Sim", linhaEleitorAtual, 4);
+        indiceCargoAtual++;
 
-        javax.swing.JOptionPane.showMessageDialog(this, "FIM! Voto registrado com sucesso.");
-        TituloEleitor_Caixa.setText("");
-        bloquearUrna(true);
+        if (indiceCargoAtual < listaCargos.size()) {
+            carregarCargoAtual();
+        } else {
+            // Marca que o eleitor já votou
+            String sqlUpdate = "UPDATE Eleitor SET jaVotou = TRUE WHERE id = ?";
+            try (PreparedStatement ps = con.prepareStatement(sqlUpdate)) {
+                ps.setInt(1, idEleitorAtual);
+                ps.executeUpdate();
+            }
+
+            JOptionPane.showMessageDialog(this, "FIM! Voto registrado com sucesso.");
+            TituloEleitor_Caixa.setText("");
+            idEleitorAtual = -1;
+            bloquearUrna(true);
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Erro ao registrar voto: " + e.getMessage());
     } 
         
     }//GEN-LAST:event_ConfirmarActionPerformed
-
-    private void SairUrnaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SairUrnaActionPerformed
-        
-        // Pede confirmação antes de encerrar a urna e voltar ao Login
-    int confirmar = javax.swing.JOptionPane.showConfirmDialog(
-            this,
-            "Deseja realmente sair da Urna e voltar para a tela de Login?",
-            "Sair da Urna",
-            javax.swing.JOptionPane.YES_NO_OPTION);
-
-    if (confirmar == javax.swing.JOptionPane.YES_OPTION) {
-        // Abre a janela de Login e fecha apenas a tela da Urna
-        new Login().setVisible(true);
-        this.dispose();
-    }
-        
-    }//GEN-LAST:event_SairUrnaActionPerformed
 
     //Metodo para organizaç
     private void digitarNumero(String digito) {
@@ -667,46 +696,48 @@ private void carregarCargoAtual() {
         return;
     }
 
-    javax.swing.table.DefaultTableModel modeloCargos = telaAdm.getModeloCargos();
-    String cargoAtual = modeloCargos.getValueAt(indiceCargoAtual, 1).toString();
-    int digitosCargo = Integer.parseInt(modeloCargos.getValueAt(indiceCargoAtual, 2).toString());
+    Object[] cargo = listaCargos.get(indiceCargoAtual);
+    int idCargo = (int) cargo[0];
+    int digitosCargo = (int) cargo[2];
 
-    // Adiciona o algarismo até completar os quadrados do cargo
     if (numeroDigitado.length() < digitosCargo) {
         numeroDigitado += digito;
         atualizarQuadrados(numeroDigitado, digitosCargo);
     }
 
-    // Ao preencher o último quadrado, busca o candidato correspondente
     if (numeroDigitado.length() == digitosCargo) {
-        javax.swing.table.DefaultTableModel modeloCandidatos = telaAdm.getModeloCandidatos();
-        boolean encontrou = false;
+        idCandidatoAtual = null;
+        String sql = "SELECT c.id, c.nome, p.sigla, c.foto "
+                   + "FROM Candidato c "
+                   + "LEFT JOIN Partido p ON c.id_partido = p.id "
+                   + "WHERE c.numero = ? AND c.id_cargo = ?";
 
-        for (int i = 0; i < modeloCandidatos.getRowCount(); i++) {
-            String numCand = modeloCandidatos.getValueAt(i, 1).toString();
-            String cargoCand = modeloCandidatos.getValueAt(i, 3).toString();
+        try (Connection con = Conexao.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, numeroDigitado);
+            ps.setInt(2, idCargo);
 
-            if (numCand.equals(numeroDigitado) && cargoCand.equals(cargoAtual)) {
-                NomeVoto.setText("Nome: " + modeloCandidatos.getValueAt(i, 2).toString());
-                PartidoVoto.setText("Partido: " + modeloCandidatos.getValueAt(i, 4).toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    idCandidatoAtual = rs.getInt("id");
+                    NomeVoto.setText("Nome: " + rs.getString("nome"));
+                    PartidoVoto.setText("Partido: " + (rs.getString("sigla") != null ? rs.getString("sigla") : ""));
 
-                // Carrega a foto do candidato no quadro FotoVoto
-                String caminho = telaAdm.getListaFotos().get(i);
-                if (!caminho.isEmpty()) {
-                    javax.swing.ImageIcon icone = new javax.swing.ImageIcon(caminho);
-                    java.awt.Image img = icone.getImage().getScaledInstance(
-                            FotoVoto.getWidth(), FotoVoto.getHeight(), java.awt.Image.SCALE_SMOOTH);
-                    FotoVoto.setText("");
-                    FotoVoto.setIcon(new javax.swing.ImageIcon(img));
+                    String caminho = rs.getString("foto");
+                    if (caminho != null && !caminho.isEmpty()) {
+                        javax.swing.ImageIcon icone = new javax.swing.ImageIcon(caminho);
+                        java.awt.Image img = icone.getImage().getScaledInstance(
+                                FotoVoto.getWidth(), FotoVoto.getHeight(), java.awt.Image.SCALE_SMOOTH);
+                        FotoVoto.setText("");
+                        FotoVoto.setIcon(new javax.swing.ImageIcon(img));
+                    }
+                } else {
+                    NomeVoto.setText("Nome: NÚMERO ERRADO");
+                    PartidoVoto.setText("Partido: VOTO NULO");
                 }
-                encontrou = true;
-                break;
             }
-        }
-
-        if (!encontrou) {
-            NomeVoto.setText("Nome: NÚMERO ERRADO");
-            PartidoVoto.setText("Partido: VOTO NULO");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao buscar candidato: " + e.getMessage());
         }
     }
 }
@@ -761,14 +792,15 @@ private void carregarCargoAtual() {
     private javax.swing.JLabel JusticaEleitoral;
     private javax.swing.JButton LiberarUrna;
     private javax.swing.JLabel NomeVoto;
+    private javax.swing.JLabel Nome_Urna;
     private javax.swing.JLabel NumeroVoto;
     private javax.swing.JPanel PainelEleitor;
     private javax.swing.JPanel PainelTela;
     private javax.swing.JLabel PartidoVoto;
-    private javax.swing.JButton SairUrna;
+    private javax.swing.JLabel Partido_Urna;
     private javax.swing.JLabel Seuvotopara;
     private javax.swing.JLabel TituloEleitor;
-    private javax.swing.JTextField TituloEleitor_Caixa;
+    private javax.swing.JFormattedTextField TituloEleitor_Caixa;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;

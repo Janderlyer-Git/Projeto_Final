@@ -703,6 +703,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             ex.printStackTrace();
         }
         txtTituloEleitor.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtTituloEleitor.addActionListener(this::txtTituloEleitorActionPerformed);
 
         ExcluirEleitor.setBackground(new java.awt.Color(204, 0, 0));
         ExcluirEleitor.setText("Excluir");
@@ -1350,7 +1351,7 @@ private void atualizarApuracao() {
         e.setCpf(cpf.length() > 14 ? cpf.substring(0, 14) : cpf);
         e.setTituloEleitoral(titulo);
         e.setZona(boxZonaEleitor.getSelectedItem().toString());
-        e.setSecao("");
+        
         e.setJaVotou(false);
 
         edao.inserir(e);
@@ -2048,6 +2049,10 @@ private void atualizarApuracao() {
         atualizarApuracao();
         
     }//GEN-LAST:event_cbCargoApuracaoActionPerformed
+
+    private void txtTituloEleitorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTituloEleitorActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtTituloEleitorActionPerformed
 
     /**
      * @param args the comêmand line arguments

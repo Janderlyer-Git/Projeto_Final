@@ -5,7 +5,6 @@
 package view;
 import javax.swing.JOptionPane;
 import model.dao.*;
-import model.bean.*;
 
 /**
  *

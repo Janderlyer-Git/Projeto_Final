@@ -97,28 +97,28 @@ public class EleitorDAO {
       }
     }
    
-   
-    public boolean checkLogin(String tituloEleitoral){
-        ArrayList<Eleitor> eleitor = new ArrayList<Eleitor>();
-        boolean check = false;
-    try{
-            String sql = "select * from Eleitor WHERE tituloEleitoral = ?"; 
-            PreparedStatement ps = conexao.prepareStatement(sql);
-            
-            ps.setString(1, tituloEleitoral);
-            
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()){
-                check = true;
-                JOptionPane.showMessageDialog(null, "Login concluido");
-            }else{
-                JOptionPane.showMessageDialog(null, "Titulo Eleitoral incorreto");
-            }
-            
-        }catch(Exception e){
-            JOptionPane.showMessageDialog(null, "Erro na consulta");
-        }
-        
-        return check;
+   public boolean checkLogin(String tituloEleitoral) {
+    boolean check = false;
+    String tituloLimpo = tituloEleitoral.replaceAll("[^0-9]", "");
+
+    if (tituloLimpo.isEmpty()) {
+        return false;
     }
-}
+
+    try {
+        String sql = "SELECT * FROM Eleitor "
+                   + "WHERE REPLACE(REPLACE(REPLACE(tituloEleitoral, ' ', ''), '.', ''), '-', '') = ? "
+                   + "AND jaVotou = FALSE";
+        PreparedStatement ps = conexao.prepareStatement(sql);
+        ps.setString(1, tituloLimpo);
+
+        ResultSet rs = ps.executeQuery();
+        if (rs.next()) {
+            check = true;
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Erro na consulta: " + e.getMessage());
+    }
+
+    return check;
+}}
