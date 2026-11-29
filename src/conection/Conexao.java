@@ -15,7 +15,7 @@ public class Conexao {
             conexao = DriverManager.getConnection(url, user, password);
             System.out.println("Conexao realizada com sucesso");
         } catch (SQLException e) {
-            System.out.println("Problema na conexao: " + e.getMessage());
+            System.out.println("Problema na conexao!!: " + e.getMessage());
         }
     }
 

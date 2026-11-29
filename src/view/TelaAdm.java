@@ -596,11 +596,8 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         PartidoCandidato1.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
         PartidoCandidato1.setText("Partido");
 
-        try {
-            txtNumCandidato.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("#####")));
-        } catch (java.text.ParseException ex) {
-            ex.printStackTrace();
-        }
+        txtNumCandidato.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat(""))));
+        txtNumCandidato.setToolTipText("");
         txtNumCandidato.addActionListener(this::txtNumCandidatoActionPerformed);
 
         javax.swing.GroupLayout CandidatoLayout = new javax.swing.GroupLayout(Candidato);
