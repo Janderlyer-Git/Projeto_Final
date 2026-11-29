@@ -16,7 +16,6 @@ CREATE TABLE Eleitor (
     cpf VARCHAR(14) NOT NULL UNIQUE,
     tituloEleitoral VARCHAR(255) NOT NULL UNIQUE,
     zona VARCHAR(255),
-    secao VARCHAR(255),
     jaVotou BOOLEAN NOT NULL DEFAULT FALSE
 );
 
