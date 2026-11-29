@@ -4,12 +4,16 @@
  */
 package view;
 
+import conection.Conexao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import model.bean.Cargo;
+import model.dao.CargoDAO;
 
 import conection.Conexao;
 /**
@@ -18,10 +22,10 @@ import conection.Conexao;
  */
 public class Urna extends javax.swing.JFrame {
 
-   private List<Object[]> listaCargos = new ArrayList<>(); // {idCargo, nomeCargo, digitos}
+private List<Cargo> listaCargos = new ArrayList<>();
 private int indiceCargoAtual = 0;
 private int idEleitorAtual = -1;
-private Integer idCandidatoAtual = null; // null = branco ou nulo
+private Integer idCandidatoAtual = null;
 private String numeroDigitado = "";
 private boolean votoBranco = false;
 private boolean urnaLiberada = false;
@@ -51,8 +55,8 @@ private void bloquearUrna(boolean bloquear) {
 
     if (bloquear) {
         CargoVoto.setText("AGUARDANDO ELEITOR");
-        NomeVoto.setText("Nome:");
-        PartidoVoto.setText("Partido:");
+        Nome_Urna.setText("");
+        Partido_Urna.setText("");
         FotoVoto.setIcon(null);
         FotoVoto.setText("Foto");
         atualizarQuadrados("", 0);
@@ -79,16 +83,13 @@ private void carregarCargoAtual() {
     votoBranco = false;
     idCandidatoAtual = null;
 
-    Object[] cargo = listaCargos.get(indiceCargoAtual);
-    String nomeCargo = cargo[1].toString();
-    int digitosCargo = (int) cargo[2];
-
-    CargoVoto.setText(nomeCargo.toUpperCase());
-    NomeVoto.setText("Nome:");
-    PartidoVoto.setText("Partido:");
+    Cargo cargo = listaCargos.get(indiceCargoAtual);
+    CargoVoto.setText(cargo.getNome().toUpperCase());
+    Nome_Urna.setText("");
+    Partido_Urna.setText("");
     FotoVoto.setIcon(null);
     FotoVoto.setText("Foto");
-    atualizarQuadrados("", digitosCargo);
+    atualizarQuadrados("", cargo.getQuantidadeDigitos());
 }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -568,56 +569,46 @@ private void carregarCargoAtual() {
 
     private void LiberarUrnaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LiberarUrnaActionPerformed
        
-        
-        String tituloDigitado = TituloEleitor_Caixa.getText().replaceAll("[^0-9]", "");
+       String tituloDigitado = TituloEleitor_Caixa.getText().replaceAll("[^0-9]", "");
     if (tituloDigitado.isEmpty()) {
         JOptionPane.showMessageDialog(this, "Digite o Título de Eleitor!");
         return;
     }
 
-    try (Connection con = Conexao.getConexao()) {
-        //  Carrega os cargos do banco
-        listaCargos.clear();
-        String sqlCargos = "SELECT id, nome, digitos FROM Cargo ORDER BY id";
-        try (PreparedStatement ps = con.prepareStatement(sqlCargos);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                listaCargos.add(new Object[]{
-                    rs.getInt("id"),
-                    rs.getString("nome"),
-                    rs.getInt("digitos")
-                });
-            }
-        }
+    // 1. Carrega os cargos usando o seu CargoDAO
+    CargoDAO cargoDAO = new CargoDAO();
+    listaCargos = cargoDAO.consultarTodos();
 
-        if (listaCargos.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nenhum cargo cadastrado no banco!");
+    if (listaCargos.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Nenhum cargo cadastrado no banco!");
+        return;
+    }
+
+    // 2. Verifica o eleitor no banco (sem fechar a conexão no try)
+    try {
+        Connection con = new Conexao().getConexao();
+        String sql = "SELECT id, jaVotou FROM Eleitor "
+                   + "WHERE REPLACE(REPLACE(REPLACE(tituloEleitoral, ' ', ''), '.', ''), '-', '') = ?";
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setString(1, tituloDigitado);
+        ResultSet rs = ps.executeQuery();
+
+        if (!rs.next()) {
+            JOptionPane.showMessageDialog(this, "Título de Eleitor não cadastrado!");
             return;
         }
-        // Busca o eleitor pelo título
-        String sqlEleitor = "SELECT id, jaVotou FROM Eleitor WHERE REPLACE(REPLACE(REPLACE(tituloEleitoral, ' ', ''), '.', ''), '-', '') = ?";
-        try (PreparedStatement ps = con.prepareStatement(sqlEleitor)) {
-            ps.setString(1, tituloDigitado);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    JOptionPane.showMessageDialog(this, "Título de Eleitor não cadastrado!");
-                    return;
-                }
-                if (rs.getBoolean("votou")) {
-                    JOptionPane.showMessageDialog(this, "Este eleitor já registrou seu voto!");
-                    return;
-                }
-                idEleitorAtual = rs.getInt("id");
-            }
+        if (rs.getBoolean("jaVotou")) {
+            JOptionPane.showMessageDialog(this, "Este eleitor já registrou seu voto!");
+            return;
         }
 
-        // Libera a urna
+        idEleitorAtual = rs.getInt("id");
         indiceCargoAtual = 0;
         bloquearUrna(false);
         carregarCargoAtual();
 
     } catch (Exception e) {
-        JOptionPane.showMessageDialog(this, "Erro ao acessar o banco: " + e.getMessage());
+        JOptionPane.showMessageDialog(this, "Erro ao liberar urna: " + e.getMessage());
     }
         
     }//GEN-LAST:event_LiberarUrnaActionPerformed
@@ -625,11 +616,13 @@ private void carregarCargoAtual() {
     private void BrancoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BrancoActionPerformed
         
         // Prepara o voto em branco
+ if (!urnaLiberada) return;
     numeroDigitado = "";
-    votoBranco = true;  
+    votoBranco = true;
+    idCandidatoAtual = null;
     atualizarQuadrados("", 0);
-    NomeVoto.setText("VOTO EM BRANCO");
-    PartidoVoto.setText("");
+    Nome_Urna.setText("VOTO EM BRANCO");
+    Partido_Urna.setText("");
     FotoVoto.setIcon(null);
     FotoVoto.setText("");
         
@@ -643,50 +636,58 @@ private void carregarCargoAtual() {
     }//GEN-LAST:event_CorrigirActionPerformed
 
     private void ConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ConfirmarActionPerformed
-       Object[] cargo = listaCargos.get(indiceCargoAtual);
-    int idCargo = (int) cargo[0];
-    int digitosCargo = (int) cargo[2];
+    if (!urnaLiberada) return;
+
+    Cargo cargoAtual = listaCargos.get(indiceCargoAtual);
+    int digitosCargo = cargoAtual.getQuantidadeDigitos();
 
     if (!votoBranco && numeroDigitado.length() < digitosCargo) {
         JOptionPane.showMessageDialog(this, "Complete o número do candidato ou aperte BRANCO!");
         return;
     }
 
-    try (Connection con = Conexao.getConexao()) {
-        // Registra o voto no banco
+    try {
+        Connection con = new Conexao().getConexao();
         String tipoVoto = votoBranco ? "BRANCO" : (idCandidatoAtual != null ? "VALIDO" : "NULO");
-        String sqlVoto = "INSERT INTO Voto (id_cargo, id_candidato, tipo) VALUES (?, ?, ?)";
-        try (PreparedStatement ps = con.prepareStatement(sqlVoto)) {
-            ps.setInt(1, idCargo);
-            if (idCandidatoAtual != null) {
-                ps.setInt(2, idCandidatoAtual);
-            } else {
-                ps.setNull(2, java.sql.Types.INTEGER);
-            }
-            ps.setString(3, tipoVoto);
-            ps.executeUpdate();
+
+        // Insere na tabela Voto
+        String sqlVoto = "INSERT INTO Voto (idCandidato, idCargo, tipoVoto) VALUES (?, ?, ?)";
+        PreparedStatement psVoto = con.prepareStatement(sqlVoto);
+        if (idCandidatoAtual != null) {
+            psVoto.setInt(1, idCandidatoAtual);
+        } else {
+            psVoto.setNull(1, java.sql.Types.INTEGER);
+        }
+        psVoto.setInt(2, cargoAtual.getId());
+        psVoto.setString(3, tipoVoto);
+        psVoto.executeUpdate();
+
+        //  Incrementa o contador de votos do candidato, se for voto válido
+        if (idCandidatoAtual != null) {
+            PreparedStatement psSoma = con.prepareStatement("UPDATE Candidato SET votos = votos + 1 WHERE id = ?");
+            psSoma.setInt(1, idCandidatoAtual);
+            psSoma.executeUpdate();
         }
 
         indiceCargoAtual++;
 
         if (indiceCargoAtual < listaCargos.size()) {
             carregarCargoAtual();
-        } else {
-            // Marca que o eleitor já votou
-            String sqlUpdate = "UPDATE Eleitor SET jaVotou = TRUE WHERE id = ?";
-            try (PreparedStatement ps = con.prepareStatement(sqlUpdate)) {
-                ps.setInt(1, idEleitorAtual);
-                ps.executeUpdate();
-            }
+}       else {
+            //  Marca que o eleitor já votou
+            PreparedStatement psEleitor = con.prepareStatement("UPDATE Eleitor SET jaVotou = TRUE WHERE id = ?");
+            psEleitor.setInt(1, idEleitorAtual);
+            psEleitor.executeUpdate();
 
             JOptionPane.showMessageDialog(this, "FIM! Voto registrado com sucesso.");
-            TituloEleitor_Caixa.setText("");
-            idEleitorAtual = -1;
-            bloquearUrna(true);
+            
+            // Volta para a tela de Login e fecha a Urna
+            new Login().setVisible(true);
+            this.dispose();
         }
     } catch (Exception e) {
         JOptionPane.showMessageDialog(this, "Erro ao registrar voto: " + e.getMessage());
-    } 
+    }
         
     }//GEN-LAST:event_ConfirmarActionPerformed
 
@@ -696,9 +697,8 @@ private void carregarCargoAtual() {
         return;
     }
 
-    Object[] cargo = listaCargos.get(indiceCargoAtual);
-    int idCargo = (int) cargo[0];
-    int digitosCargo = (int) cargo[2];
+    Cargo cargoAtual = listaCargos.get(indiceCargoAtual);
+    int digitosCargo = cargoAtual.getQuantidadeDigitos();
 
     if (numeroDigitado.length() < digitosCargo) {
         numeroDigitado += digito;
@@ -707,34 +707,33 @@ private void carregarCargoAtual() {
 
     if (numeroDigitado.length() == digitosCargo) {
         idCandidatoAtual = null;
-        String sql = "SELECT c.id, c.nome, p.sigla, c.foto "
-                   + "FROM Candidato c "
-                   + "LEFT JOIN Partido p ON c.id_partido = p.id "
-                   + "WHERE c.numero = ? AND c.id_cargo = ?";
+        try {
+            Connection con = new Conexao().getConexao();
+            String sql = "SELECT c.id, c.nome, c.foto, p.sigla, p.nomePartido "
+                       + "FROM Candidato c "
+                       + "INNER JOIN Partido p ON c.idPartido = p.id "
+                       + "WHERE c.numero = ? AND c.idCargo = ?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, Integer.parseInt(numeroDigitado));
+            ps.setInt(2, cargoAtual.getId());
+            ResultSet rs = ps.executeQuery();
 
-        try (Connection con = Conexao.getConexao();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, numeroDigitado);
-            ps.setInt(2, idCargo);
+            if (rs.next()) {
+                idCandidatoAtual = rs.getInt("id");
+                Nome_Urna.setText(rs.getString("nome"));
+                Partido_Urna.setText(rs.getString("sigla") + " - " + rs.getString("nomePartido"));
 
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    idCandidatoAtual = rs.getInt("id");
-                    NomeVoto.setText("Nome: " + rs.getString("nome"));
-                    PartidoVoto.setText("Partido: " + (rs.getString("sigla") != null ? rs.getString("sigla") : ""));
-
-                    String caminho = rs.getString("foto");
-                    if (caminho != null && !caminho.isEmpty()) {
-                        javax.swing.ImageIcon icone = new javax.swing.ImageIcon(caminho);
-                        java.awt.Image img = icone.getImage().getScaledInstance(
-                                FotoVoto.getWidth(), FotoVoto.getHeight(), java.awt.Image.SCALE_SMOOTH);
-                        FotoVoto.setText("");
-                        FotoVoto.setIcon(new javax.swing.ImageIcon(img));
-                    }
-                } else {
-                    NomeVoto.setText("Nome: NÚMERO ERRADO");
-                    PartidoVoto.setText("Partido: VOTO NULO");
+                byte[] fotoBytes = rs.getBytes("foto");
+                if (fotoBytes != null && fotoBytes.length > 0) {
+                    ImageIcon icone = new ImageIcon(fotoBytes);
+                    java.awt.Image img = icone.getImage().getScaledInstance(
+                            FotoVoto.getWidth(), FotoVoto.getHeight(), java.awt.Image.SCALE_SMOOTH);
+                    FotoVoto.setText("");
+                    FotoVoto.setIcon(new ImageIcon(img));
                 }
+            } else {
+                Nome_Urna.setText("NÚMERO ERRADO");
+                Partido_Urna.setText("VOTO NULO");
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Erro ao buscar candidato: " + e.getMessage());
