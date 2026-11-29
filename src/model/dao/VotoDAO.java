@@ -12,28 +12,29 @@ public class VotoDAO {
     public VotoDAO() {
         this.conexao = new Conexao().getConexao();
     }
-
-    // Inserir voto (VALIDO, BRANCO ou NULO) no MySQL
+    
+    // Inserir voto (VALIDO, BRANCO ou NULO) no MySQL com a zona do eleitor
     public void inserir(Voto v) {
-        try {
-            String sql = "INSERT INTO Voto (idCandidato, idCargo, tipoVoto, dataHora) VALUES (?, ?, ?, ?)";
-            PreparedStatement ps = conexao.prepareStatement(sql);
+    try {
+        String sql = "INSERT INTO Voto (idCandidato, idCargo, tipoVoto, dataHora, zona) VALUES (?, ?, ?, ?, ?)";
+        PreparedStatement ps = conexao.prepareStatement(sql);
 
-            if (v.getCandidato() != null) {
-                ps.setInt(1, v.getCandidato().getId());
-            } else {
-                ps.setNull(1, Types.INTEGER);
-            }
-
-            ps.setInt(2, v.getCargo().getId());
-            ps.setString(3, v.getTipoVoto());
-            ps.setTimestamp(4, Timestamp.valueOf(v.getDataHora()));
-
-            ps.executeUpdate();
-        } catch (Exception e) {
-            System.out.println("Erro na insercao do voto: " + e);
+        if (v.getCandidato() != null) {
+            ps.setInt(1, v.getCandidato().getId());
+        } else {
+            ps.setNull(1, Types.INTEGER);
         }
+
+        ps.setInt(2, v.getCargo().getId());
+        ps.setString(3, v.getTipoVoto());
+        ps.setTimestamp(4, Timestamp.valueOf(v.getDataHora()));
+        ps.setString(5, v.getZona());
+
+        ps.executeUpdate();
+    } catch (Exception e) {
+        System.out.println("Erro na insercao do voto: " + e);
     }
+}
 
     // Consultar todos os votos (usando LEFT JOIN para não perder votos BRANCOS/NULOS)
     public ArrayList<Voto> consultarTodos() {

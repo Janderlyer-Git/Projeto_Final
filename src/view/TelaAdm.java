@@ -4,6 +4,8 @@
  */
 package view;
 
+import java.util.ArrayList;
+import java.util.List;
 import model.bean.*;
 import model.dao.*;
 import javax.swing.table.*;
@@ -13,9 +15,8 @@ import javax.swing.table.*;
  */
 public class TelaAdm extends javax.swing.JFrame {
  //para a tela apuraçaoã  
-private final model.dao.CargoDAO cargoApuracaoDAO = new model.dao.CargoDAO();
-private final model.dao.EleitorDAO eleitorApuracaoDAO = new model.dao.EleitorDAO();
-private final model.dao.VotoDAO votoApuracaoDAO = new model.dao.VotoDAO();
+private final CargoDAO cargoApuracaoDAO = new CargoDAO();
+private final ApuracaoDAO apuracaoDAO = new ApuracaoDAO();
 private final java.util.Map<String, Integer> mapaCargosApuracao = new java.util.LinkedHashMap<>();
     
 
@@ -1077,90 +1078,88 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
     
     private void carregarFiltrosApuracao() {
-    cbCargoApuracao.removeAllItems();
-    mapaCargosApuracao.clear();
-    for (model.bean.Cargo c : cargoApuracaoDAO.consultarTodos()) {
-        mapaCargosApuracao.put(c.getNome(), c.getId());
-        cbCargoApuracao.addItem(c.getNome());
-    }
-
-    cbZonaApuracao.removeAllItems();
-    cbZonaApuracao.addItem("Todas as Zonas");
-    java.util.Set<String> zonasUnicas = new java.util.TreeSet<>();
-    for (model.bean.Eleitor el : eleitorApuracaoDAO.consultarTodos()) {
-        if (el.getZona() != null && !el.getZona().trim().isEmpty()) {
-            zonasUnicas.add(el.getZona().trim());
+        cbCargoApuracao.removeAllItems();
+        mapaCargosApuracao.clear();
+        for (Cargo c : cargoApuracaoDAO.consultarTodos()) {
+            mapaCargosApuracao.put(c.getNome(), c.getId());
+            cbCargoApuracao.addItem(c.getNome());
         }
-    }
-    for (String zona : zonasUnicas) {
-        cbZonaApuracao.addItem(zona);
-    }
-}
 
-private void atualizarApuracao() {
-    if (cbCargoApuracao.getSelectedItem() == null) {
-        return;
-    }
-
-    String cargoSelecionado = cbCargoApuracao.getSelectedItem().toString();
-    Integer idCargo = mapaCargosApuracao.get(cargoSelecionado);
-    if (idCargo == null) {
-        return;
+        cbZonaApuracao.removeAllItems();
+        cbZonaApuracao.addItem("Todas");
+        cbZonaApuracao.addItem("Nordeste");
+        cbZonaApuracao.addItem("Norte");
+        cbZonaApuracao.addItem("Centro-este");
+        cbZonaApuracao.addItem("Sudeste");
+        cbZonaApuracao.addItem("Sul");
     }
 
-    // 1. Atualiza os 4 paineis de resumo
-    int[] resumo = votoApuracaoDAO.obterResumoVotos(idCargo);
-    int totalVotos = resumo[0];
-    int votosValidos = resumo[1];
-    int votosBrancos = resumo[2];
-    int votosNulos = resumo[3];
+    private void atualizarApuracao() {
+        if (cbCargoApuracao.getSelectedItem() == null || cbZonaApuracao.getSelectedItem() == null) {
+            return;
+        }
 
-    lblTotalVotos.setText(String.valueOf(totalVotos));
-    lblVotosValidos.setText(String.valueOf(votosValidos));
-    lblVotosBrancos.setText(String.valueOf(votosBrancos));
-    lblVotosNulos.setText(String.valueOf(votosNulos));
+        String cargoSelecionado = cbCargoApuracao.getSelectedItem().toString();
+        Integer idCargo = mapaCargosApuracao.get(cargoSelecionado);
+        if (idCargo == null) {
+            return;
+        }
 
-    // 2. Preenche a tabela de ranking
-    javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblApuracao.getModel();
-    modelo.setRowCount(0);
+        String zonaSelecionada = cbZonaApuracao.getSelectedItem().toString();
 
-    java.util.ArrayList<Object[]> ranking = votoApuracaoDAO.listarRankingCandidatos(idCargo);
-    int posicao = 1;
-    for (Object[] linha : ranking) {
-        int numero = (int) linha[0];
-        String nome = (String) linha[1];
-        String sigla = (String) linha[2];
-        int votosCandidato = (int) linha[3];
+        // Atualiza os painéis de resumo 
+        int[] totais = apuracaoDAO.contarTotais(idCargo, zonaSelecionada);
+        int votosValidos = totais[0];
+        int votosBrancos = totais[1];
+        int votosNulos = totais[2];
+        int totalVotos = votosValidos + votosBrancos + votosNulos;
 
-        double percentual = (votosValidos > 0) ? ((votosCandidato * 100.0) / votosValidos) : 0.0;
-        modelo.addRow(new Object[]{
-            posicao + "º",
-            numero,
-            nome,
-            sigla,
-            votosCandidato,
-            String.format("%.2f%%", percentual)
-        });
-        posicao++;
-    }
+        lblTotalVotos.setText(String.valueOf(totalVotos));
+        lblVotosValidos.setText(String.valueOf(votosValidos));
+        lblVotosBrancos.setText(String.valueOf(votosBrancos));
+        lblVotosNulos.setText(String.valueOf(votosNulos));
 
-    // 3. Atualiza o painel de destaque do vencedor no rodape
-    if (ranking.isEmpty() || votosValidos == 0) {
-        lblVencedor.setText("Nenhum voto válido registrado para " + cargoSelecionado + ".");
-    } else {
-        Object[] primeiro = ranking.get(0);
-        int votosPrimeiro = (int) primeiro[3];
-        if (ranking.size() > 1 && (int) ranking.get(1)[3] == votosPrimeiro) {
-            lblVencedor.setText("Empate na liderança para " + cargoSelecionado + " com " + votosPrimeiro + " voto(s).");
+        // Preenche a tblApuracao 
+        DefaultTableModel modelo = (DefaultTableModel) tblApuracao.getModel();
+        modelo.setRowCount(0);
+
+        List<Object[]> ranking = apuracaoDAO.apurarCandidatos(idCargo, zonaSelecionada);
+        int posicao = 1;
+        for (Object[] linha : ranking) {
+            String nome = (String) linha[0];
+            int numero = (int) linha[1];
+            String sigla = (String) linha[2];
+            int votosCandidato = (int) linha[3];
+
+            double percentual = (votosValidos > 0) ? ((votosCandidato * 100.0) / votosValidos) : 0.0;
+            modelo.addRow(new Object[]{
+                posicao + "º",
+                numero,
+                nome,
+                sigla,
+                votosCandidato,
+                String.format("%.2f%%", percentual)
+            });
+            posicao++;
+        }
+
+        //Atualiza o painel do vencedor em baixo
+        if (ranking.isEmpty() || votosValidos == 0) {
+            lblVencedor.setText("Nenhum voto válido registrado para " + cargoSelecionado + " (" + zonaSelecionada + ").");
         } else {
-            double percPrimeiro = (votosPrimeiro * 100.0) / votosValidos;
-            lblVencedor.setText(String.format(
-                "Liderança (%s): %s (%s) - %d voto(s) (%.2f%% dos votos válidos)",
-                cargoSelecionado, primeiro[1], primeiro[2], votosPrimeiro, percPrimeiro
-            ));
+            Object[] primeiro = ranking.get(0);
+            int votosPrimeiro = (int) primeiro[3];
+            if (ranking.size() > 1 && (int) ranking.get(1)[3] == votosPrimeiro) {
+                lblVencedor.setText("Empate na liderança para " + cargoSelecionado + " com " + votosPrimeiro + " voto(s).");
+            } else {
+                double percPrimeiro = (votosPrimeiro * 100.0) / votosValidos;
+                lblVencedor.setText(String.format(
+                    "Liderança (%s - %s): %s (%s) - %d voto(s) (%.2f%% dos votos válidos)",
+                    cargoSelecionado, zonaSelecionada, primeiro[0], primeiro[2], votosPrimeiro, percPrimeiro
+                ));
+            }
         }
     }
-}
     
     
     
@@ -1174,16 +1173,22 @@ private void atualizarApuracao() {
 
     private void OpcoesStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_OpcoesStateChanged
 
-        // Atualiza as listas de Cargos e Partidos ao trocar de aba
-        boxCargoCandidato.removeAllItems();
-        for (int i = 0; i < Tabelas.getRowCount(); i++) {
-            boxCargoCandidato.addItem(Tabelas.getValueAt(i, 1).toString());
-        }
+// Atualiza as listas de Cargos e Partidos ao trocar de aba
+    boxCargoCandidato.removeAllItems();
+    for (int i = 0; i < Tabelas.getRowCount(); i++) {
+        boxCargoCandidato.addItem(Tabelas.getValueAt(i, 1).toString());
+    }
 
-        boxPartidoCandidato.removeAllItems();
-        for (int i = 0; i < TabelaPartido.getRowCount(); i++) {
-            boxPartidoCandidato.addItem(TabelaPartido.getValueAt(i, 2).toString());
-        }
+    boxPartidoCandidato.removeAllItems();
+    for (int i = 0; i < TabelaPartido.getRowCount(); i++) {
+        boxPartidoCandidato.addItem(TabelaPartido.getValueAt(i, 2).toString());
+    }
+
+    // Atualiza filtros e resultados ao abrir a aba Apuração
+    if (Opcoes.getSelectedComponent() == Apuracao) {
+        carregarFiltrosApuracao();
+        atualizarApuracao();
+    }
     }//GEN-LAST:event_OpcoesStateChanged
 
     private void TabelaEleitorMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TabelaEleitorMouseClicked
@@ -2040,7 +2045,7 @@ private void atualizarApuracao() {
     }//GEN-LAST:event_Eleitores_CadastradosMouseClicked
 
     private void btnAtualizarApuracaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarApuracaoActionPerformed
-       carregarFiltrosApuracao();
+
         atualizarApuracao();
     }//GEN-LAST:event_btnAtualizarApuracaoActionPerformed
 

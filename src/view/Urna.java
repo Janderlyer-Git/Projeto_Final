@@ -25,6 +25,7 @@ public class Urna extends javax.swing.JFrame {
 private List<Cargo> listaCargos = new ArrayList<>();
 private int indiceCargoAtual = 0;
 private int idEleitorAtual = -1;
+private String zonaEleitorAtual = null;
 private Integer idCandidatoAtual = null;
 private String numeroDigitado = "";
 private boolean votoBranco = false;
@@ -575,7 +576,7 @@ private void carregarCargoAtual() {
         return;
     }
 
-    // 1. Carrega os cargos usando o seu CargoDAO
+    //Carrega os cargos 
     CargoDAO cargoDAO = new CargoDAO();
     listaCargos = cargoDAO.consultarTodos();
 
@@ -584,11 +585,11 @@ private void carregarCargoAtual() {
         return;
     }
 
-    // 2. Verifica o eleitor no banco (sem fechar a conexão no try)
+    //Verifica o eleitor no banco
     try {
         Connection con = new Conexao().getConexao();
-        String sql = "SELECT id, jaVotou FROM Eleitor "
-                   + "WHERE REPLACE(REPLACE(REPLACE(tituloEleitoral, ' ', ''), '.', ''), '-', '') = ?";
+        String sql = "SELECT id, jaVotou, zona FROM Eleitor "
+         + "WHERE REPLACE(REPLACE(REPLACE(tituloEleitoral, ' ', ''), '.', ''), '-', '') = ?";
         PreparedStatement ps = con.prepareStatement(sql);
         ps.setString(1, tituloDigitado);
         ResultSet rs = ps.executeQuery();
@@ -603,10 +604,11 @@ private void carregarCargoAtual() {
         }
 
         idEleitorAtual = rs.getInt("id");
+        zonaEleitorAtual = rs.getString("zona");
         indiceCargoAtual = 0;
         bloquearUrna(false);
         carregarCargoAtual();
-
+        
     } catch (Exception e) {
         JOptionPane.showMessageDialog(this, "Erro ao liberar urna: " + e.getMessage());
     }
@@ -650,17 +652,19 @@ private void carregarCargoAtual() {
         Connection con = new Conexao().getConexao();
         String tipoVoto = votoBranco ? "BRANCO" : (idCandidatoAtual != null ? "VALIDO" : "NULO");
 
-        // Insere na tabela Voto
-        String sqlVoto = "INSERT INTO Voto (idCandidato, idCargo, tipoVoto) VALUES (?, ?, ?)";
-        PreparedStatement psVoto = con.prepareStatement(sqlVoto);
+        model.bean.Voto voto = new model.bean.Voto();
+        voto.setCargo(cargoAtual);
+        voto.setTipoVoto(tipoVoto);
+        voto.setDataHora(java.time.LocalDateTime.now());
+        voto.setZona(zonaEleitorAtual);
+
         if (idCandidatoAtual != null) {
-            psVoto.setInt(1, idCandidatoAtual);
-        } else {
-            psVoto.setNull(1, java.sql.Types.INTEGER);
+            model.bean.Candidato cand = new model.bean.Candidato();
+            cand.setId(idCandidatoAtual);
+            voto.setCandidato(cand);
         }
-        psVoto.setInt(2, cargoAtual.getId());
-        psVoto.setString(3, tipoVoto);
-        psVoto.executeUpdate();
+
+        new model.dao.VotoDAO().inserir(voto);
 
         //  Incrementa o contador de votos do candidato, se for voto válido
         if (idCandidatoAtual != null) {

@@ -10,6 +10,8 @@ public class Voto {
     private Candidato candidato;
     private String tipoVoto; // "VALIDO", "BRANCO" ou "NULO"
     private LocalDateTime dataHora;
+    private String zona;
+
 
     /* Construtor completo */
     public Voto(int id, Cargo cargo, Candidato candidato, String tipoVoto, LocalDateTime dataHora) {
@@ -50,4 +52,7 @@ public class Voto {
 
     public LocalDateTime getDataHora() { return dataHora; }
     public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
+    
+    public String getZona() {return zona;}
+    public void setZona(String zona) {this.zona = zona;}
 }
