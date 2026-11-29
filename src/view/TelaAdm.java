@@ -189,6 +189,28 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         boxZonaEleitor = new javax.swing.JComboBox<>();
         TituloEleitor1 = new javax.swing.JLabel();
         Apuracao = new javax.swing.JPanel();
+        PainelFiltro = new javax.swing.JPanel();
+        CargoApuracao = new javax.swing.JLabel();
+        cbCargoApuracao = new javax.swing.JComboBox<>();
+        ZonaApuracao = new javax.swing.JLabel();
+        cbZonaApuracao = new javax.swing.JComboBox<>();
+        btnAtualizarApuracao = new javax.swing.JButton();
+        PainelResumo1 = new javax.swing.JPanel();
+        TotalVotos = new javax.swing.JLabel();
+        lblTotalVotos = new javax.swing.JLabel();
+        PainelResumo2 = new javax.swing.JPanel();
+        VotosValidos = new javax.swing.JLabel();
+        lblVotosValidos = new javax.swing.JLabel();
+        PainelResumo3 = new javax.swing.JPanel();
+        VotosBrancos = new javax.swing.JLabel();
+        lblVotosBrancos = new javax.swing.JLabel();
+        PainelResumo4 = new javax.swing.JPanel();
+        VotosNulos = new javax.swing.JLabel();
+        lblVotosNulos = new javax.swing.JLabel();
+        Ranking_Scroll = new javax.swing.JScrollPane();
+        tblApuracao = new javax.swing.JTable();
+        PainelVencedor = new javax.swing.JPanel();
+        lblVencedor = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -328,7 +350,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                             .addGroup(CargoLayout.createSequentialGroup()
                                 .addGap(6, 6, 6)
                                 .addComponent(boxQntDigitosCargo, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(73, Short.MAX_VALUE))
+                .addContainerGap(182, Short.MAX_VALUE))
         );
         CargoLayout.setVerticalGroup(
             CargoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -353,7 +375,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                     .addComponent(Excluir_Cargo, javax.swing.GroupLayout.DEFAULT_SIZE, 63, Short.MAX_VALUE)
                     .addComponent(Atualizar_Cargo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(24, 24, 24)
-                .addComponent(Cargos_Cadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 274, Short.MAX_VALUE))
+                .addComponent(Cargos_Cadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 319, Short.MAX_VALUE))
         );
 
         Opcoes.addTab("Cargo", Cargo);
@@ -476,8 +498,8 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                     .addComponent(CadastrarPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(ExcluirPartido, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(AtualizarPartido, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 26, Short.MAX_VALUE)
-                .addComponent(PartidosCadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 313, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 49, Short.MAX_VALUE)
+                .addComponent(PartidosCadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 335, Short.MAX_VALUE))
         );
 
         Opcoes.addTab("Partido", Partido);
@@ -590,7 +612,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                                 .addComponent(boxCargoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(txtNumCandidato, javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(boxPartidoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, 145, Short.MAX_VALUE)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 51, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 160, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, CandidatoLayout.createSequentialGroup()
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(ExcluirCandidato)
@@ -731,7 +753,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         Eleitor.setLayout(EleitorLayout);
         EleitorLayout.setHorizontalGroup(
             EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(Eleitores_Cadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 878, Short.MAX_VALUE)
+            .addComponent(Eleitores_Cadastrados, javax.swing.GroupLayout.DEFAULT_SIZE, 987, Short.MAX_VALUE)
             .addGroup(EleitorLayout.createSequentialGroup()
                 .addGap(74, 74, 74)
                 .addGroup(EleitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -791,15 +813,238 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
         Opcoes.addTab("Eleitor", Eleitor);
 
+        PainelFiltro.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        CargoApuracao.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        CargoApuracao.setText("Cargo");
+
+        cbCargoApuracao.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbCargoApuracao.addActionListener(this::cbCargoApuracaoActionPerformed);
+
+        ZonaApuracao.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        ZonaApuracao.setText("Zona");
+
+        cbZonaApuracao.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        btnAtualizarApuracao.setText("Atualiza Apuração");
+        btnAtualizarApuracao.addActionListener(this::btnAtualizarApuracaoActionPerformed);
+
+        javax.swing.GroupLayout PainelFiltroLayout = new javax.swing.GroupLayout(PainelFiltro);
+        PainelFiltro.setLayout(PainelFiltroLayout);
+        PainelFiltroLayout.setHorizontalGroup(
+            PainelFiltroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelFiltroLayout.createSequentialGroup()
+                .addGap(31, 31, 31)
+                .addComponent(CargoApuracao)
+                .addGap(18, 18, 18)
+                .addComponent(cbCargoApuracao, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(ZonaApuracao)
+                .addGap(18, 18, 18)
+                .addComponent(cbZonaApuracao, javax.swing.GroupLayout.PREFERRED_SIZE, 223, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(btnAtualizarApuracao, javax.swing.GroupLayout.PREFERRED_SIZE, 216, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        PainelFiltroLayout.setVerticalGroup(
+            PainelFiltroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelFiltroLayout.createSequentialGroup()
+                .addGap(7, 7, 7)
+                .addGroup(PainelFiltroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(ZonaApuracao)
+                    .addComponent(cbZonaApuracao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cbCargoApuracao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(CargoApuracao)
+                    .addComponent(btnAtualizarApuracao))
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
+
+        PainelResumo1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        TotalVotos.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        TotalVotos.setText("Total de Votos");
+
+        lblTotalVotos.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
+
+        javax.swing.GroupLayout PainelResumo1Layout = new javax.swing.GroupLayout(PainelResumo1);
+        PainelResumo1.setLayout(PainelResumo1Layout);
+        PainelResumo1Layout.setHorizontalGroup(
+            PainelResumo1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(PainelResumo1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTotalVotos, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(TotalVotos, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(30, Short.MAX_VALUE))
+        );
+        PainelResumo1Layout.setVerticalGroup(
+            PainelResumo1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(TotalVotos, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblTotalVotos, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
+        PainelResumo2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        VotosValidos.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        VotosValidos.setText("Votos Válidos ");
+
+        lblVotosValidos.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
+
+        javax.swing.GroupLayout PainelResumo2Layout = new javax.swing.GroupLayout(PainelResumo2);
+        PainelResumo2.setLayout(PainelResumo2Layout);
+        PainelResumo2Layout.setHorizontalGroup(
+            PainelResumo2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(PainelResumo2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblVotosValidos, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(VotosValidos, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(30, Short.MAX_VALUE))
+        );
+        PainelResumo2Layout.setVerticalGroup(
+            PainelResumo2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(VotosValidos, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblVotosValidos, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
+        PainelResumo3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        VotosBrancos.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        VotosBrancos.setText("Votos em Branco");
+
+        lblVotosBrancos.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
+
+        javax.swing.GroupLayout PainelResumo3Layout = new javax.swing.GroupLayout(PainelResumo3);
+        PainelResumo3.setLayout(PainelResumo3Layout);
+        PainelResumo3Layout.setHorizontalGroup(
+            PainelResumo3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(PainelResumo3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(lblVotosBrancos, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
+                    .addComponent(VotosBrancos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(30, Short.MAX_VALUE))
+        );
+        PainelResumo3Layout.setVerticalGroup(
+            PainelResumo3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(VotosBrancos, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblVotosBrancos, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
+        PainelResumo4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        VotosNulos.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        VotosNulos.setText("Votos Nulos");
+
+        lblVotosNulos.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
+
+        javax.swing.GroupLayout PainelResumo4Layout = new javax.swing.GroupLayout(PainelResumo4);
+        PainelResumo4.setLayout(PainelResumo4Layout);
+        PainelResumo4Layout.setHorizontalGroup(
+            PainelResumo4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(PainelResumo4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblVotosNulos, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(VotosNulos, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(30, Short.MAX_VALUE))
+        );
+        PainelResumo4Layout.setVerticalGroup(
+            PainelResumo4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelResumo4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(VotosNulos, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblVotosNulos, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
+        tblApuracao.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Posição", "Número", "Candidato", "Partido ", "Votos", "Percentual (%)"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        Ranking_Scroll.setViewportView(tblApuracao);
+
+        PainelVencedor.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        lblVencedor.setFont(new java.awt.Font("Inter", 0, 14)); // NOI18N
+
+        javax.swing.GroupLayout PainelVencedorLayout = new javax.swing.GroupLayout(PainelVencedor);
+        PainelVencedor.setLayout(PainelVencedorLayout);
+        PainelVencedorLayout.setHorizontalGroup(
+            PainelVencedorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelVencedorLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblVencedor, javax.swing.GroupLayout.PREFERRED_SIZE, 853, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(17, Short.MAX_VALUE))
+        );
+        PainelVencedorLayout.setVerticalGroup(
+            PainelVencedorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelVencedorLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblVencedor, javax.swing.GroupLayout.DEFAULT_SIZE, 25, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout ApuracaoLayout = new javax.swing.GroupLayout(Apuracao);
         Apuracao.setLayout(ApuracaoLayout);
         ApuracaoLayout.setHorizontalGroup(
             ApuracaoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 878, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, ApuracaoLayout.createSequentialGroup()
+                .addContainerGap(54, Short.MAX_VALUE)
+                .addGroup(ApuracaoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(ApuracaoLayout.createSequentialGroup()
+                        .addComponent(PainelResumo1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(27, 27, 27)
+                        .addComponent(PainelResumo2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(PainelResumo3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(PainelResumo4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(PainelFiltro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(Ranking_Scroll)
+                    .addComponent(PainelVencedor, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(55, 55, 55))
         );
         ApuracaoLayout.setVerticalGroup(
             ApuracaoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 538, Short.MAX_VALUE)
+            .addGroup(ApuracaoLayout.createSequentialGroup()
+                .addGap(31, 31, 31)
+                .addComponent(PainelFiltro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(26, 26, 26)
+                .addGroup(ApuracaoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(PainelResumo2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(PainelResumo1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(PainelResumo4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(PainelResumo3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(Ranking_Scroll, javax.swing.GroupLayout.DEFAULT_SIZE, 333, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(PainelVencedor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         Opcoes.addTab("Apuração", Apuracao);
@@ -815,8 +1060,8 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(PainelAdm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
-                .addComponent(Opcoes, javax.swing.GroupLayout.PREFERRED_SIZE, 573, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(Opcoes))
         );
 
         pack();
@@ -1688,6 +1933,14 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         
     }//GEN-LAST:event_Eleitores_CadastradosMouseClicked
 
+    private void btnAtualizarApuracaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarApuracaoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnAtualizarApuracaoActionPerformed
+
+    private void cbCargoApuracaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbCargoApuracaoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cbCargoApuracaoActionPerformed
+
     /**
      * @param args the comêmand line arguments
      */
@@ -1726,6 +1979,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JPanel Candidato;
     private javax.swing.JScrollPane Candidatos_Cadastrados;
     private javax.swing.JPanel Cargo;
+    private javax.swing.JLabel CargoApuracao;
     private javax.swing.JLabel CargoCandidato;
     private javax.swing.JScrollPane Cargos_Cadastrados;
     private javax.swing.JLabel CpfEleitor;
@@ -1747,10 +2001,17 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JLabel NumeroPartido;
     private javax.swing.JTabbedPane Opcoes;
     private javax.swing.JPanel PainelAdm;
+    private javax.swing.JPanel PainelFiltro;
+    private javax.swing.JPanel PainelResumo1;
+    private javax.swing.JPanel PainelResumo2;
+    private javax.swing.JPanel PainelResumo3;
+    private javax.swing.JPanel PainelResumo4;
+    private javax.swing.JPanel PainelVencedor;
     private javax.swing.JPanel Partido;
     private javax.swing.JLabel PartidoCandidato;
     private javax.swing.JLabel PartidoCandidato1;
     private javax.swing.JScrollPane PartidosCadastrados;
+    private javax.swing.JScrollPane Ranking_Scroll;
     private javax.swing.JButton Sair;
     private javax.swing.JButton SelecionarFoto;
     private javax.swing.JLabel SiglaPartido;
@@ -1762,10 +2023,24 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JLabel TituloAdm;
     private javax.swing.JLabel TituloEleitor;
     private javax.swing.JLabel TituloEleitor1;
+    private javax.swing.JLabel TotalVotos;
+    private javax.swing.JLabel VotosBrancos;
+    private javax.swing.JLabel VotosNulos;
+    private javax.swing.JLabel VotosValidos;
+    private javax.swing.JLabel ZonaApuracao;
     private javax.swing.JComboBox<String> boxCargoCandidato;
     private javax.swing.JComboBox<String> boxPartidoCandidato;
     private javax.swing.JComboBox<String> boxQntDigitosCargo;
     private javax.swing.JComboBox<String> boxZonaEleitor;
+    private javax.swing.JButton btnAtualizarApuracao;
+    private javax.swing.JComboBox<String> cbCargoApuracao;
+    private javax.swing.JComboBox<String> cbZonaApuracao;
+    private javax.swing.JLabel lblTotalVotos;
+    private javax.swing.JLabel lblVencedor;
+    private javax.swing.JLabel lblVotosBrancos;
+    private javax.swing.JLabel lblVotosNulos;
+    private javax.swing.JLabel lblVotosValidos;
+    private javax.swing.JTable tblApuracao;
     private javax.swing.JFormattedTextField txtCpfCandidato;
     private javax.swing.JFormattedTextField txtCpfEleitor;
     private javax.swing.JTextArea txtDescricaoCargo;
