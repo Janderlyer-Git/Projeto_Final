@@ -9,6 +9,9 @@ package view;
  * @author janderlyer
  */
 public class Urna extends javax.swing.JFrame {
+
+    private TelaAdm telaAdm;
+    private int linhaEleitorAtual = -1;
     
 private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Urna.class.getName());
 

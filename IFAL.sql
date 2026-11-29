@@ -16,7 +16,6 @@ CREATE TABLE Eleitor (
     cpf VARCHAR(14) NOT NULL UNIQUE,
     tituloEleitoral VARCHAR(255) NOT NULL UNIQUE,
     zona VARCHAR(255),
-    secao VARCHAR(255),
     jaVotou BOOLEAN NOT NULL DEFAULT FALSE
 );
 
@@ -56,3 +55,7 @@ CREATE TABLE Voto (
     FOREIGN KEY (idCandidato) REFERENCES Candidato(id),
     FOREIGN KEY (idCargo) REFERENCES Cargo(id)
 );
+
+-- Administrador padrão para acesso inicial
+INSERT INTO Administrador (login, senha, nome, cpf) 
+VALUES ('admin', '1234', 'Administrador Geral', '000.000.000-00');
