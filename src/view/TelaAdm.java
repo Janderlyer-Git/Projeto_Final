@@ -749,9 +749,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
             }
         });
         Eleitores_Cadastrados.setViewportView(TabelaEleitor);
-        if (TabelaEleitor.getColumnModel().getColumnCount() > 0) {
-            TabelaEleitor.getColumnModel().getColumn(5).setResizable(false);
-        }
 
         boxZonaEleitor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Nordeste", "Norte", "Centro-este", "Sudeste", "Sul" }));
         boxZonaEleitor.setSelectedIndex(-1);
@@ -1247,21 +1244,23 @@ private void atualizarApuracao() {
             // Verifica se já existe OUTRO eleitor com o mesmo CPF ou Título
             javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaEleitor.getModel();
             for (int i = 0; i < modelo.getRowCount(); i++) {
-                // Ignora a própria linha que está sendo atualizada
-                if (i == linhaSelecionada) {
+                Object objCpf = modelo.getValueAt(i, 2);
+                Object objTitulo = modelo.getValueAt(i, 3);
+
+                if (objCpf == null || objTitulo == null) {
                     continue;
                 }
 
-                String cpfExistente = modelo.getValueAt(i, 2).toString().replaceAll("[^0-9]", "");
-                String tituloExistente = modelo.getValueAt(i, 3).toString().replaceAll("[^0-9]", "");
+                String cpfExistente = objCpf.toString().replaceAll("[^0-9]", "");
+                String tituloExistente = objTitulo.toString().replaceAll("[^0-9]", "");
 
                 if (cpfExistente.equals(cpfNumeros)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro eleitor cadastrado com este CPF!");
+                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe um eleitor cadastrado com este CPF!");
                     return;
                 }
 
                 if (tituloExistente.equals(tituloNumeros)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro eleitor cadastrado com este Título!");
+                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe um eleitor cadastrado com este Título!");
                     return;
                 }
             }
@@ -1271,7 +1270,7 @@ private void atualizarApuracao() {
             EleitorDAO edao = new EleitorDAO();
 
             e.setNome(nome);
-            e.setCpf(cpf);
+            e.setCpf(cpfNumeros);
             e.setTituloEleitoral(titulo);
             e.setZona(boxZonaEleitor.getSelectedItem().toString());
             e.setJaVotou(false);
@@ -1295,7 +1294,7 @@ private void atualizarApuracao() {
 
     private void CadastrarEleitorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CadastrarEleitorActionPerformed
 
-        // Pega os dados digitados nos campos
+// Pega os dados digitados nos campos
         String nome = txtNomeEleitor.getText().trim();
         String cpf = txtCpfEleitor.getText().trim();
         String titulo = txtTituloEleitor.getText().trim();
@@ -1320,6 +1319,12 @@ private void atualizarApuracao() {
             return;
         }
 
+        // Valida se uma zona eleitoral foi selecionada antes de chamar .toString()
+        if (boxZonaEleitor.getSelectedItem() == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Selecione uma Zona Eleitoral!");
+            return;
+        }
+
         // Verifica se já existe eleitor com o mesmo CPF ou Título
         javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaEleitor.getModel();
         for (int i = 0; i < modelo.getRowCount(); i++) {
@@ -1337,18 +1342,18 @@ private void atualizarApuracao() {
             }
         }
 
-        // Adiciona o eleitor na tabela com status inicial "Não" na coluna Votou
+        // Monta o objeto Eleitor garantindo compatibilidade com as colunas do MySQL
         Eleitor e = new Eleitor();
         EleitorDAO edao = new EleitorDAO();
 
-        e.setNome(txtNomeEleitor.getText());
-        e.setCpf(txtCpfEleitor.getText());
-        e.setTituloEleitoral(txtTituloEleitor.getText());
+        e.setNome(nome);
+        e.setCpf(cpf.length() > 14 ? cpf.substring(0, 14) : cpf);
+        e.setTituloEleitoral(titulo);
         e.setZona(boxZonaEleitor.getSelectedItem().toString());
+        e.setSecao("");
         e.setJaVotou(false);
 
         edao.inserir(e);
-        //finalizou
 
         readTabelaEleitor();
 
@@ -1358,9 +1363,8 @@ private void atualizarApuracao() {
         txtCpfEleitor.setText("");
         txtTituloEleitor.setValue(null);
         txtTituloEleitor.setText("");
-        txtNomeEleitor.requestFocus();
         boxZonaEleitor.setSelectedIndex(-1);
-
+        txtNomeEleitor.requestFocus();
     }//GEN-LAST:event_CadastrarEleitorActionPerformed
 
     private void ExcluirEleitorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExcluirEleitorActionPerformed
