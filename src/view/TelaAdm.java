@@ -157,7 +157,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         boxQntDigitosCargo = new javax.swing.JComboBox<>();
         Partido = new javax.swing.JPanel();
         NumeroPartido = new javax.swing.JLabel();
-        txtNumPartido = new javax.swing.JTextField();
         SiglaPartido = new javax.swing.JLabel();
         txtSiglaPartido = new javax.swing.JTextField();
         NomePartido = new javax.swing.JLabel();
@@ -167,11 +166,11 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         TabelaPartido = new javax.swing.JTable();
         ExcluirPartido = new javax.swing.JButton();
         AtualizarPartido = new javax.swing.JButton();
+        txtNumPartido = new javax.swing.JFormattedTextField();
         Candidato = new javax.swing.JPanel();
         NomeCandidato = new javax.swing.JLabel();
         txtNomeCandidato = new javax.swing.JTextField();
         NumeroCandidato = new javax.swing.JLabel();
-        txtNumCandidato = new javax.swing.JTextField();
         CargoCandidato = new javax.swing.JLabel();
         PartidoCandidato = new javax.swing.JLabel();
         boxCargoCandidato = new javax.swing.JComboBox<>();
@@ -185,6 +184,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         TabelaCandidato = new javax.swing.JTable();
         txtCpfCandidato = new javax.swing.JFormattedTextField();
         PartidoCandidato1 = new javax.swing.JLabel();
+        txtNumCandidato = new javax.swing.JFormattedTextField();
         Eleitor = new javax.swing.JPanel();
         NomeEleitor = new javax.swing.JLabel();
         txtNomeEleitor = new javax.swing.JTextField();
@@ -329,7 +329,8 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         Atualizar_Cargo.setText("Atualizar");
         Atualizar_Cargo.addActionListener(this::Atualizar_CargoActionPerformed);
 
-        boxQntDigitosCargo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2", "3", "4", "5" }));
+        boxQntDigitosCargo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2", "3", "4", "5" }));
+        boxQntDigitosCargo.addActionListener(this::boxQntDigitosCargoActionPerformed);
 
         javax.swing.GroupLayout CargoLayout = new javax.swing.GroupLayout(Cargo);
         Cargo.setLayout(CargoLayout);
@@ -396,8 +397,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         NumeroPartido.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
         NumeroPartido.setText("Número do Partido");
 
-        txtNumPartido.addActionListener(this::txtNumPartidoActionPerformed);
-
         SiglaPartido.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
         SiglaPartido.setText("Sigla do Partido");
 
@@ -457,38 +456,39 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         AtualizarPartido.setText("Atualizar");
         AtualizarPartido.addActionListener(this::AtualizarPartidoActionPerformed);
 
+        try {
+            txtNumPartido.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("##")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+
         javax.swing.GroupLayout PartidoLayout = new javax.swing.GroupLayout(Partido);
         Partido.setLayout(PartidoLayout);
         PartidoLayout.setHorizontalGroup(
             PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PartidoLayout.createSequentialGroup()
-                .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGap(69, 69, 69)
+                .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(NumeroPartido)
+                    .addComponent(NomePartido))
+                .addGap(18, 18, 18)
+                .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(PartidoLayout.createSequentialGroup()
-                        .addGap(99, 99, 99)
-                        .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PartidoLayout.createSequentialGroup()
-                                .addComponent(NumeroPartido)
-                                .addGap(18, 18, 18))
-                            .addGroup(PartidoLayout.createSequentialGroup()
-                                .addComponent(NomePartido)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                        .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(PartidoLayout.createSequentialGroup()
-                                .addComponent(txtNumPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(36, 36, 36)
-                                .addComponent(SiglaPartido)
-                                .addGap(18, 18, 18)
-                                .addComponent(txtSiglaPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(txtNomePartido, javax.swing.GroupLayout.PREFERRED_SIZE, 510, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(PartidoLayout.createSequentialGroup()
-                        .addGap(160, 160, 160)
-                        .addComponent(ExcluirPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(112, 112, 112)
-                        .addComponent(CadastrarPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(111, 111, 111)
-                        .addComponent(AtualizarPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addGap(88, 88, 88))
+                        .addComponent(txtNumPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(35, 35, 35)
+                        .addComponent(SiglaPartido)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtSiglaPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtNomePartido, javax.swing.GroupLayout.PREFERRED_SIZE, 510, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(227, 227, 227))
+            .addGroup(PartidoLayout.createSequentialGroup()
+                .addGap(160, 160, 160)
+                .addComponent(ExcluirPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(112, 112, 112)
+                .addComponent(CadastrarPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(111, 111, 111)
+                .addComponent(AtualizarPartido, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
             .addComponent(PartidosCadastrados)
         );
         PartidoLayout.setVerticalGroup(
@@ -497,9 +497,9 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                 .addGap(37, 37, 37)
                 .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(NumeroPartido)
-                    .addComponent(txtNumPartido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(SiglaPartido)
-                    .addComponent(txtSiglaPartido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtSiglaPartido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtNumPartido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(42, 42, 42)
                 .addGroup(PartidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(NomePartido)
@@ -596,6 +596,13 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         PartidoCandidato1.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
         PartidoCandidato1.setText("Partido");
 
+        try {
+            txtNumCandidato.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("#####")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+        txtNumCandidato.addActionListener(this::txtNumCandidatoActionPerformed);
+
         javax.swing.GroupLayout CandidatoLayout = new javax.swing.GroupLayout(Candidato);
         Candidato.setLayout(CandidatoLayout);
         CandidatoLayout.setHorizontalGroup(
@@ -619,9 +626,9 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                         .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtNomeCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, 328, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(CandidatoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(txtNumCandidato, javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(txtCpfCandidato, javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(boxCargoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(txtNumCandidato, javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(boxPartidoCandidato, javax.swing.GroupLayout.Alignment.LEADING, 0, 145, Short.MAX_VALUE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 160, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, CandidatoLayout.createSequentialGroup()
@@ -676,7 +683,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
                     .addComponent(CadastrarCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(AtualizarCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(ExcluirCandidato, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 43, Short.MAX_VALUE)
                 .addComponent(Candidatos_Cadastrados, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
@@ -1804,10 +1811,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         // TODO add your handling code here:
     }//GEN-LAST:event_txtSiglaPartidoActionPerformed
 
-    private void txtNumPartidoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNumPartidoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtNumPartidoActionPerformed
-
     private void Atualizar_CargoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Atualizar_CargoActionPerformed
         // Obtém a linha selecionada
         if(Tabelas.getSelectedRow() != -1){
@@ -2059,6 +2062,14 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         // TODO add your handling code here:
     }//GEN-LAST:event_txtTituloEleitorActionPerformed
 
+    private void boxQntDigitosCargoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_boxQntDigitosCargoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_boxQntDigitosCargoActionPerformed
+
+    private void txtNumCandidatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNumCandidatoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNumCandidatoActionPerformed
+
     /**
      * @param args the comêmand line arguments
      */
@@ -2166,8 +2177,8 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JTextField txtNomeCargo;
     private javax.swing.JTextField txtNomeEleitor;
     private javax.swing.JTextField txtNomePartido;
-    private javax.swing.JTextField txtNumCandidato;
-    private javax.swing.JTextField txtNumPartido;
+    private javax.swing.JFormattedTextField txtNumCandidato;
+    private javax.swing.JFormattedTextField txtNumPartido;
     private javax.swing.JTextField txtSiglaPartido;
     private javax.swing.JFormattedTextField txtTituloEleitor;
     // End of variables declaration//GEN-END:variables
