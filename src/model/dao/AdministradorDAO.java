@@ -92,4 +92,31 @@ public class AdministradorDAO {
       }
     }
     
+   public boolean checkLogin(String login, String senha){
+        ArrayList<Administrador> administrador = new ArrayList<Administrador>();
+        
+        boolean check = false;
+        
+        try{
+            String sql = "select * from Administrador WHERE login = ? AND senha = ?"; 
+            PreparedStatement ps = conexao.prepareStatement(sql);
+            
+            ps.setString(1, login);
+            ps.setString(2, senha);
+            
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()){
+                check = true;
+                JOptionPane.showMessageDialog(null, "Login Concluido");
+            }else{
+                JOptionPane.showMessageDialog(null, "Erro no login (login ou senha)");
+            }
+            
+        }catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Erro na consulta");
+        }
+        
+        return check;
+    }
+   
 }

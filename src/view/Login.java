@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package view;
+import javax.swing.JOptionPane;
+import model.dao.*;
+import model.bean.*;
 
 /**
  *
@@ -18,7 +21,7 @@ public class Login extends javax.swing.JFrame {
 public Login() {
     initComponents();
     Senha.setVisible(false);
-    Senha_Caixa.setVisible(false);
+    txtSenha.setVisible(false);
 }
 
     /**
@@ -34,12 +37,12 @@ public Login() {
         Titulo_Painel = new javax.swing.JLabel();
         SubTitulo_Painel = new javax.swing.JLabel();
         Titulo_Usuario = new javax.swing.JLabel();
-        Titulo_Usuario_Caixa = new javax.swing.JTextField();
+        txtLogin = new javax.swing.JTextField();
         Senha = new javax.swing.JLabel();
         Botão_Entrar = new javax.swing.JButton();
         tipo_caixa = new javax.swing.JComboBox<>();
+        txtSenha = new javax.swing.JPasswordField();
         Acesso = new javax.swing.JLabel();
-        Senha_Caixa = new javax.swing.JPasswordField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -58,7 +61,7 @@ public Login() {
         PainelLonginLayout.setHorizontalGroup(
             PainelLonginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelLonginLayout.createSequentialGroup()
-                .addContainerGap(218, Short.MAX_VALUE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(Titulo_Painel)
                 .addGap(184, 184, 184))
             .addGroup(PainelLonginLayout.createSequentialGroup()
@@ -79,8 +82,8 @@ public Login() {
         Titulo_Usuario.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
         Titulo_Usuario.setText("Titulo/Usuário");
 
-        Titulo_Usuario_Caixa.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
-        Titulo_Usuario_Caixa.addActionListener(this::Titulo_Usuario_CaixaActionPerformed);
+        txtLogin.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        txtLogin.addActionListener(this::txtLoginActionPerformed);
 
         Senha.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
         Senha.setText("Senha");
@@ -94,11 +97,11 @@ public Login() {
         tipo_caixa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Eleitor ", "Administrador" }));
         tipo_caixa.addActionListener(this::tipo_caixaActionPerformed);
 
+        txtSenha.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
+        txtSenha.addActionListener(this::txtSenhaActionPerformed);
+
         Acesso.setFont(new java.awt.Font("Inter", 0, 24)); // NOI18N
         Acesso.setText("Qual acesso você está utilizando?");
-
-        Senha_Caixa.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
-        Senha_Caixa.addActionListener(this::Senha_CaixaActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -119,8 +122,8 @@ public Login() {
                     .addGroup(layout.createSequentialGroup()
                         .addGap(266, 266, 266)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(Senha_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(Titulo_Usuario_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(txtSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(364, 364, 364)
                         .addComponent(Botão_Entrar))
@@ -129,7 +132,7 @@ public Login() {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(tipo_caixa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(Titulo_Usuario))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(304, 304, 304))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -142,11 +145,11 @@ public Login() {
                 .addGap(18, 18, 18)
                 .addComponent(Titulo_Usuario)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(Titulo_Usuario_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(Senha)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(Senha_Caixa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtSenha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37)
                 .addComponent(Botão_Entrar)
                 .addContainerGap(58, Short.MAX_VALUE))
@@ -155,12 +158,34 @@ public Login() {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void Titulo_Usuario_CaixaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Titulo_Usuario_CaixaActionPerformed
+    private void txtLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLoginActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_Titulo_Usuario_CaixaActionPerformed
+    }//GEN-LAST:event_txtLoginActionPerformed
 
     private void Botão_EntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Botão_EntrarActionPerformed
         // TODO add your handling code here:
+        EleitorDAO edao = new EleitorDAO();
+        AdministradorDAO adao = new AdministradorDAO();
+
+        String opcao = tipo_caixa.getSelectedItem().toString().trim();
+        String login = txtLogin.getText().trim();
+
+        if (opcao.equals("Eleitor")) {
+            if (edao.checkLogin(login)) {
+                new Urna().setVisible(true);
+                this.dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "Título de Eleitor não encontrado ou eleitor já votou!");
+            }
+        } else if (opcao.equals("Administrador")) {
+            String senha = new String(txtSenha.getPassword());
+            if (adao.checkLogin(login, senha)) {
+                new TelaAdm().setVisible(true);
+                this.dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "Usuário ou senha de Administrador inválidos!");
+            }
+        }
     }//GEN-LAST:event_Botão_EntrarActionPerformed
 
     private void tipo_caixaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tipo_caixaActionPerformed
@@ -169,18 +194,18 @@ public Login() {
 
     if (opcao.equals("Administrador")) {
         Senha.setVisible(true);
-        Senha_Caixa.setVisible(true);
+        txtSenha.setVisible(true);
     } else {
         Senha.setVisible(false);
-        Senha_Caixa.setVisible(false);
-        Senha_Caixa.setText("");
+        txtSenha.setVisible(false);
+        txtSenha.setText("");
     }
         
     }//GEN-LAST:event_tipo_caixaActionPerformed
 
-    private void Senha_CaixaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Senha_CaixaActionPerformed
+    private void txtSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSenhaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_Senha_CaixaActionPerformed
+    }//GEN-LAST:event_txtSenhaActionPerformed
 
     /**
      * @param args the command line arguments
@@ -212,11 +237,11 @@ public Login() {
     private javax.swing.JButton Botão_Entrar;
     private javax.swing.JPanel PainelLongin;
     private javax.swing.JLabel Senha;
-    private javax.swing.JPasswordField Senha_Caixa;
     private javax.swing.JLabel SubTitulo_Painel;
     private javax.swing.JLabel Titulo_Painel;
     private javax.swing.JLabel Titulo_Usuario;
-    private javax.swing.JTextField Titulo_Usuario_Caixa;
     private javax.swing.JComboBox<String> tipo_caixa;
+    private javax.swing.JTextField txtLogin;
+    private javax.swing.JPasswordField txtSenha;
     // End of variables declaration//GEN-END:variables
 }

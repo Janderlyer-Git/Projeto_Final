@@ -98,5 +98,29 @@ public class EleitorDAO {
           System.out.println("Erro ao excluir: "+e);
       }
     }
-    
+   
+   
+    public boolean checkLogin(String tituloEleitoral){
+        ArrayList<Eleitor> eleitor = new ArrayList<Eleitor>();
+        boolean check = false;
+    try{
+            String sql = "select * from Eleitor WHERE tituloEleitoral = ?"; 
+            PreparedStatement ps = conexao.prepareStatement(sql);
+            
+            ps.setString(1, tituloEleitoral);
+            
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()){
+                check = true;
+                JOptionPane.showMessageDialog(null, "Login concluido");
+            }else{
+                JOptionPane.showMessageDialog(null, "Titulo Eleitoral incorreto");
+            }
+            
+        }catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Erro na consulta");
+        }
+        
+        return check;
+    }
 }
