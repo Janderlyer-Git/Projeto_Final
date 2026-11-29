@@ -55,3 +55,7 @@ CREATE TABLE Voto (
     FOREIGN KEY (idCandidato) REFERENCES Candidato(id),
     FOREIGN KEY (idCargo) REFERENCES Cargo(id)
 );
+
+-- Administrador padrão para acesso inicial
+INSERT INTO Administrador (login, senha, nome, cpf) 
+VALUES ('admin', '1234', 'Administrador Geral', '000.000.000-00');
