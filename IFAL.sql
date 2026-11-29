@@ -52,6 +52,7 @@ CREATE TABLE Voto (
     idCargo INT NOT NULL,
     tipoVoto ENUM('VALIDO', 'BRANCO', 'NULO') NOT NULL,
     dataHora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    zona VARCHAR(255) NOT NULL DEFAULT 'Geral',
     FOREIGN KEY (idCandidato) REFERENCES Candidato(id),
     FOREIGN KEY (idCargo) REFERENCES Cargo(id)
 );
