@@ -1219,86 +1219,96 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private void AtualizarEleitorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AtualizarEleitorActionPerformed
 
         // Obtém a linha selecionada
-            int linhaSelecionada = TabelaEleitor.getSelectedRow();
+    int linhaSelecionada = TabelaEleitor.getSelectedRow();
 
-            if (linhaSelecionada == -1) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Selecione um eleitor na tabela para atualizar.");
-                return;
-            }
+    if (linhaSelecionada == -1) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Selecione um eleitor na tabela para atualizar.");
+        return;
+    }
 
-            // Pega os dados digitados nos campos
-            String nome = txtNomeEleitor.getText().trim();
-            String cpf = txtCpfEleitor.getText().trim();
-            String titulo = txtTituloEleitor.getText().trim();
+    // Pega o ID e o status jaVotou atuais da linha selecionada
+    int idSelecionado = Integer.parseInt(TabelaEleitor.getValueAt(linhaSelecionada, 0).toString());
+    boolean jaVotouAtual = Boolean.parseBoolean(TabelaEleitor.getValueAt(linhaSelecionada, 4).toString());
 
-            // Remove pontos, traços e espaços para contar apenas os números
-            String cpfNumeros = cpf.replaceAll("[^0-9]", "");
-            String tituloNumeros = titulo.replaceAll("[^0-9]", "");
+    // Pega os dados digitados nos campos
+    String nome = txtNomeEleitor.getText().trim();
+    String cpf = txtCpfEleitor.getText().trim();
+    String titulo = txtTituloEleitor.getText().trim();
 
-            if (nome.isEmpty() || cpfNumeros.isEmpty() || tituloNumeros.isEmpty() || boxZonaEleitor.getSelectedItem() == null || boxZonaEleitor.getSelectedItem().toString().trim().isEmpty()) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos do eleitor!");
-                return;
-            }
+    // Remove pontos, traços e espaços para contar apenas os números
+    String cpfNumeros = cpf.replaceAll("[^0-9]", "");
+    String tituloNumeros = titulo.replaceAll("[^0-9]", "");
 
-            // Valida a quantidade exata de dígitos do CPF e do Título
-            if (cpfNumeros.length() != 11) {
-                javax.swing.JOptionPane.showMessageDialog(this, "O CPF deve conter exatamente 11 dígitos!");
-                return;
-            }
+    if (nome.isEmpty() || cpfNumeros.isEmpty() || tituloNumeros.isEmpty() || boxZonaEleitor.getSelectedItem() == null || boxZonaEleitor.getSelectedItem().toString().trim().isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Preencha todos os campos do eleitor!");
+        return;
+    }
 
-            if (tituloNumeros.length() != 12) {
-                javax.swing.JOptionPane.showMessageDialog(this, "O Título de Eleitor deve conter exatamente 12 dígitos!");
-                return;
-            }
+    // Valida a quantidade exata de dígitos do CPF e do Título
+    if (cpfNumeros.length() != 11) {
+        javax.swing.JOptionPane.showMessageDialog(this, "O CPF deve conter exatamente 11 dígitos!");
+        return;
+    }
 
-            // Verifica se já existe OUTRO eleitor com o mesmo CPF ou Título
-            javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaEleitor.getModel();
-            for (int i = 0; i < modelo.getRowCount(); i++) {
-                Object objCpf = modelo.getValueAt(i, 2);
-                Object objTitulo = modelo.getValueAt(i, 3);
+    if (tituloNumeros.length() != 12) {
+        javax.swing.JOptionPane.showMessageDialog(this, "O Título de Eleitor deve conter exatamente 12 dígitos!");
+        return;
+    }
 
-                if (objCpf == null || objTitulo == null) {
-                    continue;
-                }
+    // Verifica se já existe OUTRO eleitor (com ID diferente) com o mesmo CPF ou Título
+    javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) TabelaEleitor.getModel();
+    for (int i = 0; i < modelo.getRowCount(); i++) {
+        int idLinha = Integer.parseInt(modelo.getValueAt(i, 0).toString());
+        
+        // Ignora o próprio eleitor que está sendo editado
+        if (idLinha == idSelecionado) {
+            continue;
+        }
 
-                String cpfExistente = objCpf.toString().replaceAll("[^0-9]", "");
-                String tituloExistente = objTitulo.toString().replaceAll("[^0-9]", "");
+        Object objCpf = modelo.getValueAt(i, 2);
+        Object objTitulo = modelo.getValueAt(i, 3);
 
-                if (cpfExistente.equals(cpfNumeros)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe um eleitor cadastrado com este CPF!");
-                    return;
-                }
+        if (objCpf == null || objTitulo == null) {
+            continue;
+        }
 
-                if (tituloExistente.equals(tituloNumeros)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Já existe um eleitor cadastrado com este Título!");
-                    return;
-                }
-            }
+        String cpfExistente = objCpf.toString().replaceAll("[^0-9]", "");
+        String tituloExistente = objTitulo.toString().replaceAll("[^0-9]", "");
 
-            // Atualiza o eleitor no banco de dados
-            Eleitor e = new Eleitor();
-            EleitorDAO edao = new EleitorDAO();
+        if (cpfExistente.equals(cpfNumeros)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro eleitor cadastrado com este CPF!");
+            return;
+        }
 
-            e.setNome(nome);
-            e.setCpf(cpfNumeros);
-            e.setTituloEleitoral(titulo);
-            e.setZona(boxZonaEleitor.getSelectedItem().toString());
-            e.setJaVotou(false);
-            e.setId(Integer.parseInt(TabelaEleitor.getValueAt(linhaSelecionada, 0).toString()));
+        if (tituloExistente.equals(tituloNumeros)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Já existe outro eleitor cadastrado com este Título!");
+            return;
+        }
+    }
 
-            edao.atualizar(e);
+    // Atualiza o eleitor no banco de dados
+    Eleitor e = new Eleitor();
+    EleitorDAO edao = new EleitorDAO();
 
-            readTabelaEleitor();
+    e.setId(idSelecionado);
+    e.setNome(nome);
+    e.setCpf(cpfNumeros);
+    e.setTituloEleitoral(tituloNumeros);
+    e.setZona(boxZonaEleitor.getSelectedItem().toString());
+    e.setJaVotou(jaVotouAtual);
 
-            // Limpa os campos
-            txtNomeEleitor.setText("");
-            txtCpfEleitor.setValue(null);
-            txtCpfEleitor.setText("");
-            txtTituloEleitor.setValue(null);
-            txtTituloEleitor.setText("");
-            boxZonaEleitor.setSelectedIndex(-1);
-            txtNomeEleitor.requestFocus();
+    edao.atualizar(e);
 
+    readTabelaEleitor();
+
+    // Limpa os campos
+    txtNomeEleitor.setText("");
+    txtCpfEleitor.setValue(null);
+    txtCpfEleitor.setText("");
+    txtTituloEleitor.setValue(null);
+    txtTituloEleitor.setText("");
+    boxZonaEleitor.setSelectedIndex(-1);
+    txtNomeEleitor.requestFocus();
 
     }//GEN-LAST:event_AtualizarEleitorActionPerformed
 
