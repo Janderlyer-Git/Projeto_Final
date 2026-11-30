@@ -184,7 +184,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         TabelaCandidato = new javax.swing.JTable();
         txtCpfCandidato = new javax.swing.JFormattedTextField();
         PartidoCandidato1 = new javax.swing.JLabel();
-        txtNumCandidato = new javax.swing.JFormattedTextField();
+        txtNumCandidato = new javax.swing.JTextField();
         Eleitor = new javax.swing.JPanel();
         NomeEleitor = new javax.swing.JLabel();
         txtNomeEleitor = new javax.swing.JTextField();
@@ -595,13 +595,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
 
         PartidoCandidato1.setFont(new java.awt.Font("Inter", 0, 18)); // NOI18N
         PartidoCandidato1.setText("Partido");
-
-        try {
-            txtNumCandidato.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("#####")));
-        } catch (java.text.ParseException ex) {
-            ex.printStackTrace();
-        }
-        txtNumCandidato.addActionListener(this::txtNumCandidatoActionPerformed);
 
         javax.swing.GroupLayout CandidatoLayout = new javax.swing.GroupLayout(Candidato);
         Candidato.setLayout(CandidatoLayout);
@@ -2066,10 +2059,6 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
         // TODO add your handling code here:
     }//GEN-LAST:event_boxQntDigitosCargoActionPerformed
 
-    private void txtNumCandidatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNumCandidatoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtNumCandidatoActionPerformed
-
     /**
      * @param args the comêmand line arguments
      */
@@ -2177,7 +2166,7 @@ java.util.ArrayList<String> listaFotos = new java.util.ArrayList<>();
     private javax.swing.JTextField txtNomeCargo;
     private javax.swing.JTextField txtNomeEleitor;
     private javax.swing.JTextField txtNomePartido;
-    private javax.swing.JFormattedTextField txtNumCandidato;
+    private javax.swing.JTextField txtNumCandidato;
     private javax.swing.JFormattedTextField txtNumPartido;
     private javax.swing.JTextField txtSiglaPartido;
     private javax.swing.JFormattedTextField txtTituloEleitor;
